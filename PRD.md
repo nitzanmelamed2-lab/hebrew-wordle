@@ -1,0 +1,159 @@
+# PRD – משחק הניחושים
+**מילה אחת, שישה ניסיונות**
+
+משחק ניחוש מילים בעברית בהשראת וורדל. מטלת קורס.
+
+---
+
+# חלק א' – אפיון
+
+## המשחק
+- ניחוש מילה בת 5 אותיות בעברית ב-6 ניסיונות.
+- אחרי כל ניחוש כל אות נצבעת: 🟩 ירוק = במקום הנכון, 🟨 צהוב = במילה אבל במקום אחר, ⬜ אפור = לא במילה.
+- טיפול נכון באותיות כפולות כמו בוורדל המקורי.
+- אותיות סופיות (ך/כ, ם/מ, ן/נ, ף/פ, ץ/צ) נחשבות לאותה אות בבדיקה; התצוגה מראה אות סופית בסוף מילה.
+- כל צירוף של 5 אותיות מתקבל כניחוש (בלי בדיקה מול מילון).
+
+## מצבי משחק
+1. **אתגר יומי** – מילה אחת לכולם, נקבעת לפי התאריך בשעון ישראל, מתחלפת בחצות, פעם אחת ביום.
+2. **תרגול** – מילה אקראית, ללא הגבלה.
+
+## פיצ'רים אינטראקטיביים
+- **אנימציות**: היפוך אותיות אחת-אחת בצביעה, רעידת שורה בניחוש לא תקין, קונפטי בניצחון.
+- **רמז**: כפתור שחושף אות אחת במקומה הנכון, עד 2 רמזים למשחק. רמזים נספרים בתוצאה.
+- **חשיפת המילה בסיום**: תמונה והסבר קצר מוויקיפדיה העברית (REST API: `page/summary`), עם קרדיט "מתוך ויקיפדיה" וקישור לערך. אם אין תמונה או שהבקשה נכשלת – מציגים אימוג'י גדול ומונפש של המילה.
+- **"כמה פתרו היום"**: מונה חי במסך הסיום ובמסך הפתיחה, כולל התפלגות לפי מספר ניסיונות.
+
+## מסכים
+1. **פתיחה** – שם המשחק, הוראות קצרות עם דוגמה צבעונית, שדה כינוי (2–15 תווים, נשמר ב-localStorage), בחירת מצב, מונה "כמה פתרו היום".
+2. **משחק** – לוח 6x5 מימין לשמאל, מקלדת עברית על המסך שצובעת אותיות שנוסו, תמיכה במקלדת פיזית, כפתור רמז.
+3. **סיום** – הצלחה/כישלון, חשיפת המילה עם תמונה/אימוג'י והסבר, ניסיונות, רמזים וזמן, כפתור "שתף תוצאה" שמעתיק רשת אימוג'י בלי המילה.
+4. **לוח מובילים** – לשונית "היום" (מיון: ניסיונות, אחר כך רמזים, אחר כך זמן) ולשונית "תרגול" (רצף הניצחונות הארוך ביותר).
+
+## רשימת מילים
+קובץ `words.js` עם כ-300 שמות עצם מוחשיים ונפוצים בני 5 אותיות (חפצים, חיות, אוכל, טבע), כל אחד עם אימוג'י מתאים. בלי ניקוד, בלי שמות פרטיים ובלי מילים פוגעניות. הרשימה עוברת סקירה ידנית.
+
+## טכנולוגיה
+- HTML/CSS/JavaScript רגיל בתיקיית `public/`, בלי framework ובלי build.
+- Firebase JS SDK גרסה 13.5.0 מ-gstatic CDN (modular): firebase-app, firebase-auth, firebase-firestore.
+- firebaseConfig:
+  ```js
+  {
+    apiKey: "AIzaSyAWL56L9y5SuOkxsgv5tWCHs5njGUDhJiY",
+    authDomain: "hebrew-wordle.firebaseapp.com",
+    projectId: "hebrew-wordle",
+    storageBucket: "hebrew-wordle.firebasestorage.app",
+    messagingSenderId: "468829460707",
+    appId: "1:468829460707:web:d5c5be097121e299dd4dd6"
+  }
+  ```
+- Firebase Anonymous Authentication.
+- Cloud Firestore (production mode):
+  - `daily_scores` – מזהה מסמך `{date}_{uid}`. שדות: `nickname, date, attempts, hintsUsed, timeSec, solved, uid, createdAt`.
+  - `players/{uid}` – `nickname, bestStreak, currentStreak, gamesPlayed, wins, updatedAt`.
+- אין איסוף מידע אישי מעבר לכינוי.
+- Mobile-first, רספונסיבי, RTL, נוח באגודל.
+
+## כללי אבטחה (firestore.rules)
+- קריאה מותרת לכולם.
+- `daily_scores`: רק יצירה, רק למשתמש מחובר, `uid == request.auth.uid`, מזהה המסמך תואם ל-`date` ול-`uid`. בדיקת סוגים וטווחים (attempts 1–6, hintsUsed 0–2, timeSec חיובי וסביר, כינוי 2–15 תווים). אסור לעדכן או למחוק.
+- `players`: רק בעל המסמך יוצר ומעדכן, עם בדיקת שדות. אסור למחוק.
+- כל השאר חסום.
+
+---
+
+# חלק ב' – תוכנית פיתוח
+
+## מבנה קבצים
+```
+README.md            הסבר, הרצה, פריסה, מגבלות
+PRD.md               האפיון + התוכנית הזו
+CLAUDE.md            הנחיות עבודה ל-Claude (סגנון, מבנה, כללים)
+firebase.json        hosting: public/, firestore: rules
+.firebaserc          { "projects": { "default": "hebrew-wordle" } }
+firestore.rules
+package.json         רק {"type":"module","scripts":{"test":"node --test tests/"}} – בלי תלויות
+.github/workflows/deploy.yml
+tests/
+  logic.test.js      בדיקות node:test ללוגיקה טהורה
+  daily.test.js
+public/
+  index.html         כל המסכים כ-<section> (מוסתרים/מוצגים), dir="rtl" lang="he"
+  css/style.css      mobile-first, משתני CSS לצבעים, אנימציות, prefers-reduced-motion
+  js/main.js         אתחול, ניתוב בין מסכים, ניהול מצב משחק
+  js/logic.js        טהור: normalize (סופיות→רגילות), evaluateGuess (כפולות), displayForm (סופית בסוף), בחירת רמז
+  js/daily.js        טהור: תאריך ישראל (Intl, Asia/Jerusalem) → "YYYY-MM-DD", אינדקס יומי דטרמיניסטי (hash+ערבוב קבוע)
+  js/words.js        export const WORDS = [{ w: 'אבטיח', e: '🍉', wiki?: 'אבטיח' }, ...]
+  js/board.js        רינדור לוח 6x5, אנימציית היפוך ורעידה
+  js/keyboard.js     מקלדת על המסך + מקלדת פיזית (כולל מיפוי QWERTY→עברית)
+  js/storage.js      localStorage: כינוי, מצב משחק נוכחי, "שיחקתי היום", רצף תרגול מקומי
+  js/firebase.js     init (SDK 13.5.0 מ-gstatic), signInAnonymously, שמירה/קריאה/onSnapshot
+  js/wiki.js         fetch ל-he.wikipedia.org/api/rest_v1/page/summary/{title}
+  js/confetti.js     קונפטי ב-canvas, בלי ספרייה
+  js/share.js        בניית רשת אימוג'י והעתקה ללוח
+```
+`logic.js`, `daily.js`, `words.js` ללא תלות ב-DOM/Firebase – כדי שאפשר לבדוק אותם ב-Node.
+
+## החלטות עיצוב עיקריות
+- **אותיות סופיות**: בהשוואה כל אות מנורמלת לצורה הרגילה. בתצוגה (כולל בזמן הקלדה) תא 5 מוצג בצורה הסופית, שאר התאים בצורה רגילה. המקלדת מציגה 22 אותיות רגילות; הקשה פיזית על אות סופית ממופה לרגילה.
+- **אותיות כפולות**: אלגוריתם שני-מעברים – קודם ירוקים ומונה אותיות שנותרו, אחר כך צהובים לפי המונה. צבע מקלדת: ירוק > צהוב > אפור (לא יורד).
+- **ניחוש לא תקין** = פחות מ-5 אותיות → רעידה + הודעה קצרה.
+- **אתגר יומי**: המילה לפי תאריך ישראל. משחק שהתחיל לפני חצות ממשיך עם התאריך שבו התחיל. "פעם ביום": בדיקת localStorage + `getDoc(daily_scores/{date}_{uid})`; ובשרת – מזהה מסמך ייחודי + create-only אוכף תוצאה אחת ל-uid ליום. מצב משחק בתהליך נשמר ב-localStorage (רענון לא מאפס ולא מאפשר לשחק שוב).
+- **תרגול**: מילה אקראית (שונה מהמילה היומית ומהקודמת). רצף מחושב רק ממשחקי תרגול ונשמר ב-`players/{uid}`.
+- **רמז**: עד 2 למשחק. חושף אות אקראית מתוך המקומות שעדיין לא ירוקים; מוצגת בפס רמזים מעל הלוח (תא ירוק עם סימון 💡) ונצבעת ירוק במקלדת. רמזים נשמרים בתוצאה ומוצגים בשיתוף.
+- **זמן**: מרגע הצגת לוח המשחק ועד הניחוש האחרון, נשמר במצב המשחק (שורד רענון).
+- **כישלון יומי**: נשמר עם `solved:false, attempts:6`. מונה "כמה פתרו" וההתפלגות סופרים רק פותרים; לוח "היום" מציג רק פותרים.
+- **מונה חי**: `onSnapshot(query(daily_scores, where('date','==',today)))`, ספירה והתפלגות 1–6 בצד הלקוח (בלי אינדקס מורכב). מוצג כגרף עמודות CSS קטן.
+- **לוח מובילים**: "היום" – אותה שאילתה, מיון בצד לקוח (attempts↑, hintsUsed↑, timeSec↑), טופ 20 + הדגשת השורה שלי. "תרגול" – `query(players, orderBy('bestStreak','desc'), limit(20))`.
+- **ויקיפדיה**: כותרת = `wiki` אם הוגדר, אחרת המילה. אם `type==='disambiguation'`, אין `thumbnail`, שגיאה או timeout (4 שניות) → אימוג'י גדול מונפש. תמיד מציגים extract (אם קיים) + "מתוך ויקיפדיה" + קישור `content_urls.desktop.page`.
+- **שם המשחק**: "משחק הניחושים", כותרת משנה "מילה אחת, שישה ניסיונות" – ב-`<title>`, מסך פתיחה, README, PRD, CLAUDE.md וטקסט השיתוף. (שם המאגר/פרויקט Firebase נשאר `hebrew-wordle`.)
+- **שיתוף**: `משחק הניחושים 13.12.2026 4/6 💡1` + רשת 🟩🟨⬜, כל שורה עם סימן RLM כדי שתוצג מימין לשמאל. `navigator.clipboard.writeText` עם fallback של textarea, והודעת "הועתק!".
+- **נגישות ונוחות**: מקשים גדולים (≥44px), `aria-live` להודעות, תוויות aria לתאים, `prefers-reduced-motion` מבטל היפוכים וקונפטי.
+
+## firestore.rules (תקציר)
+- `match /daily_scores/{id}`: `allow read: if true;` `allow create:` אם המשתמש מחובר; `keys().hasOnly/hasAll` של 8 השדות; `uid == request.auth.uid`; `id == date + '_' + uid`; `date` תואם `^\d{4}-\d{2}-\d{2}$`; `attempts` int 1–6; `hintsUsed` int 0–2; `timeSec` int 1–86400; `solved` bool; `nickname` string 2–15; `createdAt == request.time`. `update, delete: if false`.
+- `match /players/{uid}`: read לכולם; create/update רק אם `request.auth.uid == uid`; שדות מדויקים; סוגים int ≥0; `wins <= gamesPlayed`; `currentStreak <= bestStreak`; `updatedAt == request.time`; ב-update: `gamesPlayed == resource.data.gamesPlayed + 1` (מונע קפיצות). delete אסור.
+- `match /{document=**}`: הכול חסום.
+
+## שלבי פיתוח (commit + push אחרי כל שלב)
+0. **מסמכים**: PRD.md (אפיון + תוכנית), CLAUDE.md, README.md.
+1. **שלד**: `index.html` עם הכותרת "משחק הניחושים" וכותרת המשנה, `style.css` בסיסי, `firebase.json`, `.firebaserc`, `package.json`, firestore.rules זמני שחוסם הכול.
+2. **פריסה (GitHub Action)**: `.github/workflows/deploy.yml` (Preview ל-PR, live ל-main). ← **עצירה**: הסבר צעד-אחר-צעד לקונסול Firebase ול-GitHub (ראו סעיף פריסה), ואימות שהשלד עולה ב-preview ובטלפון לפני שממשיכים.
+3. **לוגיקה + בדיקות**: `logic.js`, `daily.js`, `tests/` (כפולות, סופיות, תאריך בחצות שעון ישראל, דטרמיניזם). מעכשיו ה-Action מריץ `npm test` לפני כל פריסה.
+4. **רשימת מילים**: `words.js` עם ~300 מילים + אימוג'י, בדיקה אוטומטית: 5 אותיות עבריות בדיוק, בלי כפילויות, בלי ניקוד/גרש. ← עצירה לסקירה שלך.
+5. **לוח ומקלדת**: רינדור, הקלדה (מסך + פיזית), מחיקה, Enter, צביעה וצבעי מקלדת.
+6. **אנימציות**: היפוך מדורג, רעידה, אנימציית הקלדה קטנה.
+7. **מצבים ורמזים**: יומי/תרגול, שמירת מצב ב-localStorage, טיימר, כפתור רמז.
+8. **מסך פתיחה**: הוראות עם דוגמה צבעונית, כינוי עם ולידציה, בחירת מצב.
+9. **מסך סיום**: תוצאה, ויקיפדיה/אימוג'י, נתונים, שיתוף, קונפטי.
+10. **Firebase**: init + אנונימי, שמירת תוצאה יומית, עדכון players בתרגול.
+11. **מונה חי + לוח מובילים**: בפתיחה ובסיום, לשוניות היום/תרגול.
+12. **firestore.rules סופי** (נפרס ל-production רק במיזוג ל-main).
+13. **ליטוש**: רספונסיביות, נגישות, מצבי שגיאה/offline, עדכון README.
+
+## פריסה מסביבת ענן (GitHub Action) – שלב 2
+`.github/workflows/deploy.yml`, שתי משימות:
+- **preview** (`on: pull_request` ל-main): checkout → setup-node 20 → `npm test` (משלב 3) → `FirebaseExtended/action-hosting-deploy@v0` עם `repoToken: GITHUB_TOKEN`, `firebaseServiceAccount: secrets.FIREBASE_SERVICE_ACCOUNT`, `projectId: hebrew-wordle`, `expires: 7d`, בלי `channelId` → ערוץ זמני לכל PR, והפעולה מוסיפה תגובה ב-PR עם הקישור (מתעדכן בכל push ל-branch). `permissions: pull-requests: write, checks: write, contents: read`.
+- **live** (`on: push` ל-main + `workflow_dispatch`): אותה פעולה עם `channelId: live` (Hosting), ואחריה `npx firebase-tools@latest deploy --only firestore:rules --project hebrew-wordle --non-interactive` עם `GOOGLE_APPLICATION_CREDENTIALS` מקובץ זמני של ה-secret.
+- זרימת עבודה: אני דוחפת ל-`claude/great-goldberg-gvctsp` → PR פתוח אחד ל-main (נפתח אחרי שתאשרי) → כל push מעדכן קישור preview לבדיקה בטלפון → מיזוג ל-main = פריסה ל-`https://hebrew-wordle.web.app`.
+- שימי לב: firestore.rules הם ברמת הפרויקט ואין להם preview – ה-preview משתמש בכללים שכבר פרוסים ב-live. לכן לפני שלב 10 (שמירה ל-Firestore) נמזג ל-main גרסה עם הכללים, אחרת הכתיבות מה-preview ייחסמו.
+- **בשלב 2 אעצור ואסביר צעד-אחר-צעד**: הפעלת Hosting בקונסול (Build → Hosting → Get started), הורדת מפתח Service Account (Project settings → Service accounts → Generate new private key, או חשבון ייעודי עם Firebase Hosting Admin + Firebase Rules Admin + Service Usage Consumer + API Keys Viewer), שמירתו כ-secret `FIREBASE_SERVICE_ACCOUNT` ב-GitHub (Settings → Secrets and variables → Actions), הרשאות Actions במאגר (Settings → Actions → General → Read and write), ודומיינים מורשים ל-Auth (ערוצי preview בדומיין `web.app` מכוסים).
+- הערה: אם הדחיפה של קובץ workflow תידחה מסיבת הרשאות טוקן, אמסור את התוכן ותיצרי אותו דרך ממשק GitHub (Add file).
+
+## מגבלות ידועות (יתועדו ב-README)
+- רשימת המילים והמילה היומית גלויות בקוד צד לקוח – מקובל למטלה.
+- התוצאה מחושבת בלקוח; הכללים בודקים סוגים וטווחים בלבד, לא אמיתות. אפשר לזייף תוצאה בכלי מפתחים.
+- זהות אנונימית קשורה לדפדפן: ניקוי נתונים/דפדפן אחר = uid חדש = אפשר לשחק שוב את היומי, והרצף מתאפס.
+- הכינוי לא ייחודי ולא מסונן מפני מילים פוגעניות.
+- המונה החי קורא את כל תוצאות היום – מתאים לעשרות/מאות שחקנים, לא לאלפים.
+- `date` נבדק בכללים רק בפורמט, לא מול התאריך האמיתי.
+- מפתח ה-API של Firebase ציבורי מטבעו; מומלץ להגביל אותו ל-referrer של הדומיין בקונסול GCP.
+- תמונות/תקצירים מוויקיפדיה תלויים בקיום ערך בשם המילה; חלקם ייפלו לאימוג'י.
+- גרסת SDK 13.5.0 – לוודא בשלב 1 שהכתובת ב-gstatic קיימת.
+
+## אימות
+- `npm test` (node:test, בלי תלויות) על הלוגיקה וה-words – רץ גם ב-Action לפני פריסה.
+- מאז שלב 2: כל push → קישור preview בתגובה ב-PR → בדיקה בטלפון.
+- בדיקה ידנית/Playwright מקומית (`npx serve public` / `python3 -m http.server`) במסך נייד: הקלדה, כפולות (למשל מילה "אבבאב" מול ניחושים), סופיות, רמזים, רענון באמצע, שיתוף, ויקיפדיה + fallback.
+- כללים: Rules Playground בקונסול – יצירה תקינה מצליחה; uid זר / attempts=7 / עדכון / מחיקה נכשלים.
+- אחרי פריסה: שני דפדפנים → מונה חי מתעדכן, לוח מובילים מציג את שניהם.
