@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121213">
+  <meta name="description" content="משחק הניחושים – מילה אחת, שישה ניסיונות. משחק ניחוש מילים בעברית.">
+  <title>משחק הניחושים – מילה אחת, שישה ניסיונות</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🟩</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title">משחק הניחושים</h1>
+    <p class="app-subtitle">מילה אחת, שישה ניסיונות</p>
+  </header>
+
+  <main id="app">
+    <!-- מסך פתיחה -->
+    <section id="screen-home" class="screen" aria-labelledby="home-heading">
+      <h2 id="home-heading" class="visually-hidden">מסך פתיחה</h2>
+      <p class="placeholder">בקרוב: הוראות, כינוי ובחירת מצב משחק.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-goto="game">אתגר יומי</button>
+        <button type="button" class="btn" data-goto="game">תרגול</button>
+        <button type="button" class="btn btn-ghost" data-goto="leaderboard">לוח מובילים</button>
+      </div>
+    </section>
+
+    <!-- מסך משחק -->
+    <section id="screen-game" class="screen" aria-labelledby="game-heading" hidden>
+      <h2 id="game-heading" class="visually-hidden">משחק</h2>
+      <p class="placeholder">בקרוב: לוח 6×5 ומקלדת עברית.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-goto="end">לסיום (זמני)</button>
+        <button type="button" class="btn btn-ghost" data-goto="home">חזרה</button>
+      </div>
+    </section>
+
+    <!-- מסך סיום -->
+    <section id="screen-end" class="screen" aria-labelledby="end-heading" hidden>
+      <h2 id="end-heading" class="visually-hidden">סיום</h2>
+      <p class="placeholder">בקרוב: חשיפת המילה, תוצאה ושיתוף.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-goto="home">למסך הפתיחה</button>
+      </div>
+    </section>
+
+    <!-- לוח מובילים -->
+    <section id="screen-leaderboard" class="screen" aria-labelledby="lb-heading" hidden>
+      <h2 id="lb-heading">לוח מובילים</h2>
+      <p class="placeholder">בקרוב: לשוניות "היום" ו"תרגול".</p>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-goto="home">חזרה</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
