@@ -1,18 +1,46 @@
-/* משחק הניחושים – עיצוב בסיסי, mobile-first */
+/* משחק הניחושים – מערכת עיצוב בהירה ופסטלית, mobile-first.
+   כל הצבעים והגדלים רק דרך המשתנים ב-:root. */
 
 :root {
-  --bg: #121213;
-  --surface: #1e1e20;
-  --text: #f5f5f5;
-  --muted: #a1a1a6;
-  --border: #3a3a3c;
-  --green: #538d4e;
-  --yellow: #b59f3b;
-  --gray: #3a3a3c;
-  --key: #818384;
-  --radius: 10px;
-  --tap: 48px;
-  --font: system-ui, -apple-system, "Segoe UI", "Rubik", "Assistant", Arial, sans-serif;
+  /* רקע ומשטחים */
+  --bg: #FFF4E8;            /* שמנת-אפרסק */
+  --bg-2: #FFE9DA;          /* קצה הגרדיאנט */
+  --surface: #FFFFFF;
+  --text: #3B2F2A;          /* חום כהה חם – ניגודיות ≥7.5 על כל הפסטלים */
+  --muted: #7A6860;         /* 4.87 על הרקע */
+  --border: #EBD8C6;
+
+  /* צבעי משחק */
+  --correct: #9FE3C4;       /* מנטה */
+  --correct-edge: #4FAE85;
+  --present: #FDE68A;       /* חמאה */
+  --present-edge: #D9B23C;
+  --absent: #DDD3C7;        /* אפור-בז' */
+  --absent-edge: #B8AA9A;
+  --empty-edge: #E3CDB8;
+
+  /* הדגשה */
+  --accent: #FFB59A;        /* אפרסק-קורל, עם טקסט כהה */
+  --accent-edge: #E8896A;
+  --focus: #E8896A;
+
+  /* צורה */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 6px 18px rgba(120, 80, 50, 0.12);
+  --shadow-sm: 0 2px 6px rgba(120, 80, 50, 0.10);
+
+  /* גדלים – גדלים עם רוחב המסך */
+  --fs-body: clamp(17px, 4.6vw, 19px);
+  --fs-title: clamp(2rem, 9vw, 2.8rem);
+  --fs-subtitle: clamp(1rem, 4.4vw, 1.2rem);
+  --tile: clamp(54px, 16.5vw, 70px);
+  --tile-font: clamp(1.7rem, 8vw, 2.2rem);
+  --key-h: clamp(52px, 13vw, 60px);
+  --tap: 52px;
+  --gap: clamp(6px, 1.8vw, 10px);
+
+  --font: 'Rubik', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 }
 
 *,
@@ -27,41 +55,51 @@ body {
   min-height: 100%;
 }
 
+html {
+  font-size: var(--fs-body);
+}
+
 body {
-  background: var(--bg);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%) fixed;
   color: var(--text);
   font-family: var(--font);
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 1.55;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* ---------- כותרת ---------- */
 
 .app-header {
   text-align: center;
-  padding: 0.75rem 1rem 0.5rem;
-  border-bottom: 1px solid var(--border);
+  padding: max(env(safe-area-inset-top), 0.9rem) 1rem 0.4rem;
 }
 
 .app-title {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: var(--fs-title);
   font-weight: 800;
-  letter-spacing: 0.02em;
+  line-height: 1.1;
 }
 
 .app-subtitle {
-  margin: 0;
+  margin: 0.2rem 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--fs-subtitle);
+  font-weight: 600;
 }
+
+/* ---------- פריסה ---------- */
 
 #app {
   flex: 1;
   width: 100%;
-  max-width: 500px;
+  max-width: 520px;
   margin-inline: auto;
   padding: 1rem;
 }
@@ -70,10 +108,23 @@ body {
   display: none;
 }
 
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.card + .card,
+.card + .actions,
+.actions + .card {
+  margin-top: 1rem;
+}
+
 .placeholder {
   color: var(--muted);
   text-align: center;
-  margin-block: 2rem;
+  margin: 0;
 }
 
 .actions {
@@ -82,50 +133,92 @@ body {
   gap: 0.75rem;
 }
 
+/* ---------- כפתורים ---------- */
+
 .btn {
   min-height: var(--tap);
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--border);
+  padding: 0.8rem 1.1rem;
+  border: 2px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 1.1rem;
   font-weight: 600;
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   touch-action: manipulation;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
 }
 
 .btn:active {
-  transform: scale(0.98);
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
 }
 
 .btn:focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .btn-primary {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--accent);
+  border-color: var(--accent-edge);
+  font-weight: 800;
 }
 
 .btn-ghost {
   background: transparent;
+  box-shadow: none;
 }
+
+/* ---------- משבצות (בסיס לשלבים הבאים) ---------- */
+
+.tile {
+  width: var(--tile);
+  height: var(--tile);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--empty-edge);
+  background: var(--surface);
+  font-size: var(--tile-font);
+  font-weight: 800;
+}
+
+.tile.correct {
+  background: var(--correct);
+  border-color: var(--correct);
+  border-bottom: 5px solid var(--correct-edge);
+}
+
+.tile.present {
+  background: var(--present);
+  border-color: var(--present);
+  border-bottom: 5px solid var(--present-edge);
+}
+
+.tile.absent {
+  background: var(--absent);
+  border-color: var(--absent);
+  border-bottom: 5px solid var(--absent-edge);
+}
+
+/* ---------- הודעות ---------- */
 
 .toast {
   position: fixed;
-  top: 4.5rem;
+  top: 5rem;
   inset-inline: 0;
   margin-inline: auto;
   width: fit-content;
   max-width: 90vw;
-  padding: 0.6rem 1rem;
-  border-radius: var(--radius);
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
   background: var(--text);
-  color: var(--bg);
-  font-weight: 700;
+  color: var(--surface);
+  font-weight: 600;
+  box-shadow: var(--shadow);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -149,6 +242,16 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- זמני: שורת דוגמה בשלד ---------- */
+
+.demo-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+  margin-bottom: 1rem;
 }
