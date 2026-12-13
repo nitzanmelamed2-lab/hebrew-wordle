@@ -35,13 +35,14 @@
     </section>
 
     <!-- מסך משחק -->
-    <section id="screen-game" class="screen" aria-labelledby="game-heading" hidden>
-      <h2 id="game-heading" class="visually-hidden">משחק</h2>
-      <div class="card"><p class="placeholder">בקרוב: לוח 6×5 ומקלדת עברית.</p></div>
-      <div class="actions">
-        <button type="button" class="btn" data-goto="end">לסיום (זמני)</button>
-        <button type="button" class="btn btn-ghost" data-goto="home">חזרה</button>
+    <section id="screen-game" class="screen game-screen" aria-labelledby="game-heading" hidden>
+      <div class="game-top">
+        <button type="button" class="icon-btn" data-goto="home" aria-label="חזרה למסך הפתיחה">→</button>
+        <h2 id="game-heading" class="game-mode">אתגר יומי</h2>
+        <span class="icon-btn-spacer" aria-hidden="true"></span>
       </div>
+      <div class="board" id="board" role="grid" aria-label="לוח הניחושים"></div>
+      <div class="keyboard" id="keyboard" aria-label="מקלדת"></div>
     </section>
 
     <!-- מסך סיום -->

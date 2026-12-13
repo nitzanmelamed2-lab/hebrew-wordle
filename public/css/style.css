@@ -255,3 +255,163 @@ body {
   gap: var(--gap);
   margin-bottom: 1rem;
 }
+
+/* ---------- מסך משחק ---------- */
+
+body.in-game .app-header {
+  display: none;
+}
+
+body.in-game #app {
+  padding-block: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-screen:not([hidden]) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: calc(100dvh - 1rem - env(safe-area-inset-bottom));
+}
+
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: env(safe-area-inset-top);
+}
+
+.game-mode {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.icon-btn,
+.icon-btn-spacer {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+
+.icon-btn {
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.4rem;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* הלוח מתכווץ לפי גובה המסך כדי שהמקלדת תמיד תיכנס */
+.board {
+  --tile-fit: min(var(--tile), calc((100dvh - 330px) / 6.8));
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(5, max(44px, var(--tile-fit)));
+  gap: var(--gap);
+}
+
+.board .tile {
+  width: auto;
+  height: max(44px, var(--tile-fit));
+  font-size: calc(max(44px, var(--tile-fit)) * 0.5);
+  user-select: none;
+}
+
+.tile.filled {
+  border-color: var(--absent-edge);
+}
+
+/* ---------- מקלדת ---------- */
+
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 0.5rem;
+  user-select: none;
+}
+
+.kb-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  direction: ltr; /* כמו מקלדת עברית פיזית */
+}
+
+.key {
+  flex: 1 1 0;
+  max-width: 3.4rem;
+  min-height: var(--key-h);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: clamp(1.15rem, 5.4vw, 1.45rem);
+  font-weight: 600;
+  box-shadow: 0 2px 0 var(--border);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease;
+}
+
+.key:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.key:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.key.correct {
+  background: var(--correct);
+  box-shadow: 0 2px 0 var(--correct-edge);
+}
+
+.key.present {
+  background: var(--present);
+  box-shadow: 0 2px 0 var(--present-edge);
+}
+
+.key.absent {
+  background: var(--absent);
+  color: var(--muted);
+  box-shadow: 0 2px 0 var(--absent-edge);
+}
+
+.kb-actions {
+  direction: rtl;
+}
+
+.key-wide {
+  max-width: none;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.key-enter {
+  flex-grow: 1.6;
+  background: var(--accent);
+  box-shadow: 0 2px 0 var(--accent-edge);
+}
