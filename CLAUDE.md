@@ -20,7 +20,7 @@
   `import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";`
 - `package.json` קיים רק בשביל `npm test` (node:test) – בלי תלויות.
 - ספריות חיצוניות (קונפטי וכו') – לא. כותבים לבד.
-- נכסים (פונטים, אימוג'י מונפשים, PNG של אייקונים) נשמרים כקבצים בריפו. `tools/` מכיל סקריפטי פיתוח בלבד, שלא רצים ב-CI.
+- נכסים (פונטים, אימוג'י מונפשים, PNG של אייקונים) נשמרים כקבצים בריפו. `tools/` מכיל סקריפטי פיתוח בלבד. החריג: `tools/rules-test` (בדיקות firestore.rules מול אמולטור, עם `package.json` ותלויות משלו) רץ ב-CI לפני כל פריסה.
 
 ## מבנה קוד
 - `public/js/logic.js`, `daily.js`, `words.js` – **טהורים**: בלי DOM, בלי Firebase, בלי localStorage. נבדקים ב-`tests/`.
@@ -48,7 +48,7 @@
 
 ## פרטיות ואבטחה
 - לא אוספים שום מידע אישי מעבר לכינוי.
-- כל שינוי במבנה מסמכי Firestore מחייב עדכון `firestore.rules` באותו commit.
+- כל שינוי במבנה מסמכי Firestore מחייב עדכון `firestore.rules` ו-`tools/rules-test/rules.test.mjs` באותו commit.
 - לא לשמור קבצי Service Account או סודות במאגר. firebaseConfig הוא ציבורי ומותר בקוד.
 
 ## בדיקות

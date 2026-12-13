@@ -1,6 +1,7 @@
 # פריסה ל-Firebase Hosting:
 # - Pull Request ל-main  → ערוץ Preview זמני (7 ימים), הקישור מופיע בתגובה על ה-PR.
 # - push ל-main / הרצה ידנית → האתר החי + firestore.rules.
+# - לפני כל פריסה: בדיקות firestore.rules מול האמולטור (tools/rules-test).
 # דורש secret בשם FIREBASE_SERVICE_ACCOUNT (תוכן קובץ ה-JSON של ה-Service Account).
 
 name: Deploy
@@ -17,7 +18,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # בדיקת firestore.rules מול אמולטור Firestore – הפריסה רצה רק אם הבדיקות עברו.
+  rules:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/rules-test/package-lock.json
+
+      - name: Test Firestore rules
+        working-directory: tools/rules-test
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
   preview:
+    needs: rules
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
@@ -43,6 +70,7 @@ jobs:
           expires: 7d
 
   live:
+    needs: rules
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:

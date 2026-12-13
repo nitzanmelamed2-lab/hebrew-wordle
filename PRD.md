@@ -89,6 +89,7 @@ CLAUDE.md            הנחיות עבודה ל-Claude (סגנון, מבנה, כ
 firebase.json        hosting: public/, firestore: rules
 .firebaserc          { "projects": { "default": "hebrew-wordle" } }
 firestore.rules
+tools/rules-test/    בדיקות הכללים מול אמולטור Firestore (תלויות משלו, רץ ב-CI)
 package.json         רק {"type":"module","scripts":{"test":"node --test tests/*.test.js"}} – בלי תלויות
 .github/workflows/deploy.yml
 tests/
@@ -159,8 +160,28 @@ tools/
 - **נגישות ונוחות**: מקשים גדולים (≥44px), `aria-live` להודעות, תוויות aria לתאים, `prefers-reduced-motion` מבטל היפוכים וקונפטי.
 
 ## firestore.rules (תקציר)
-- `match /daily_scores/{id}`: `allow read: if true;` `allow create:` אם המשתמש מחובר; `keys().hasOnly/hasAll` של 8 השדות; `uid == request.auth.uid`; `id == date + '_' + uid`; `date` תואם `^\d{4}-\d{2}-\d{2}$`; `attempts` int 1–6; `hintsUsed` int 0–2; `timeSec` int 1–86400; `solved` bool; `nickname` string 2–15; `createdAt == request.time`. `update, delete: if false`.
-- `match /players/{uid}`: read לכולם; create/update רק אם `request.auth.uid == uid`; שדות מדויקים; סוגים int ≥0; `wins <= gamesPlayed`; `currentStreak <= bestStreak`; `updatedAt == request.time`; ב-update: `gamesPlayed == resource.data.gamesPlayed + 1` (מונע קפיצות). delete אסור.
+הכללים נבדקים אוטומטית מול אמולטור Firestore (`tools/rules-test`, 46 מקרים), גם ב-Action לפני כל פריסה.
+- `match /daily_scores/{id}`:
+  - `allow read: if true`.
+  - `allow create` רק אם המשתמש מחובר, ובנוסף:
+    - בדיוק 8 השדות (`keys().hasOnly/hasAll`).
+    - `uid == request.auth.uid` ו-`id == date + '_' + uid`.
+    - `date` בפורמט `YYYY-MM-DD` **וקרוב לזמן השרת** (מיום לפני חצות UTC של התאריך ועד יומיים אחריו).
+    - `attempts` int 1–6, `hintsUsed` int 0–2, `timeSec` int 1–86400, `solved` bool.
+    - אם `solved == false` אז `attempts == 6`.
+    - `nickname` תקין (כמו `cleanNickname`: 2–15 תווים, אותיות/ספרות/רווח/`_-'.`, בלי רווח בקצוות).
+    - `createdAt == request.time` (בלקוח: `serverTimestamp()`).
+  - `update, delete: if false`.
+- `match /players/{uid}`:
+  - read לכולם.
+  - create/update רק אם `request.auth.uid == uid`, עם בדיוק 6 השדות.
+  - מספרים int ≥0, `wins <= gamesPlayed`, `currentStreak <= bestStreak <= wins`, כינוי תקין, `updatedAt == request.time`.
+  - **create**: רק אחרי משחק התרגול הראשון (`gamesPlayed == 1`, `currentStreak == bestStreak == wins`).
+  - **update**: רק אחד משלושה מעברים:
+    1. ניצחון: משחק +1, ניצחון +1, רצף +1, שיא = המקסימום.
+    2. הפסד: משחק +1, רצף 0, השיא נשאר.
+    3. שינוי כינוי בלבד.
+  - delete אסור.
 - `match /{document=**}`: הכול חסום.
 
 ## שלבי פיתוח (commit + push אחרי כל שלב)
@@ -176,7 +197,7 @@ tools/
 9. **מסך סיום**: תוצאה, אימוג'י מונפש לניצחון/הפסד, ויקיפדיה/אימוג'י, הקטגוריה עם האימוג'י שלה, נתונים, שיתוף, קונפטי, קרדיט Noto בתחתית.
 10. **Firebase**: init + אנונימי, שמירת תוצאה יומית, עדכון players בתרגול.
 11. **מונה חי + לוח מובילים**: בפתיחה ובסיום, לשוניות היום/תרגול.
-12. **firestore.rules סופי** (נפרס ל-production רק במיזוג ל-main).
+12. **firestore.rules סופי** – **הוקדם ובוצע לפני שלב 10**, כי כללים חלים על כל הפרויקט ואין להם Preview. נפרס ל-production במיזוג PR #1 ל-main, ושלב 10 מתחיל אחרי המיזוג. כולל בדיקות אמולטור (`tools/rules-test`) שרצות ב-Action לפני כל פריסה.
 13. **ליטוש**: favicon ואייקונים, `manifest.json` (הוספה למסך הבית), og:image ותגיות שיתוף, רספונסיביות, נגישות, מצבי שגיאה/offline, עדכון README.
 
 ## פריסה מסביבת ענן (GitHub Action) – שלב 2
@@ -194,7 +215,8 @@ tools/
 - זהות אנונימית קשורה לדפדפן: ניקוי נתונים/דפדפן אחר = uid חדש = אפשר לשחק שוב את היומי, והרצף מתאפס.
 - הכינוי לא ייחודי ולא מסונן מפני מילים פוגעניות.
 - המונה החי קורא את כל תוצאות היום – מתאים לעשרות/מאות שחקנים, לא לאלפים.
-- `date` נבדק בכללים רק בפורמט, לא מול התאריך האמיתי.
+- `date` נבדק בכללים מול זמן השרת בחלון של כמה ימים (בגלל הפרש השעות ומשחק שעובר חצות), לא מול התאריך הישראלי המדויק.
+- כדי שרצף התרגול יישמר בענן, השחקן צריך לשחק מאותו דפדפן. סטטיסטיקת תרגול מקומית מלפני החיבור ל-Firebase לא מועברת, והרצף בענן מתחיל מאפס.
 - מפתח ה-API של Firebase ציבורי מטבעו; מומלץ להגביל אותו ל-referrer של הדומיין בקונסול GCP.
 - תמונות/תקצירים מוויקיפדיה תלויים בקיום ערך בשם המילה; חלקם ייפלו לאימוג'י.
 - גרסת SDK 13.5.0 – לוודא בשלב 1 שהכתובת ב-gstatic קיימת.
@@ -203,5 +225,5 @@ tools/
 - `npm test` (node:test, בלי תלויות) על הלוגיקה וה-words – רץ גם ב-Action לפני פריסה.
 - מאז שלב 2: כל push → קישור preview בתגובה ב-PR → בדיקה בטלפון.
 - בדיקה ידנית/Playwright מקומית (`npx serve public` / `python3 -m http.server`) במסך נייד: הקלדה, כפולות (למשל מילה "אבבאב" מול ניחושים), סופיות, רמזים, רענון באמצע, שיתוף, ויקיפדיה + fallback.
-- כללים: Rules Playground בקונסול – יצירה תקינה מצליחה; uid זר / attempts=7 / עדכון / מחיקה נכשלים.
+- כללים: `cd tools/rules-test && npm install && npm test` (אמולטור, דורש Java) – יצירה תקינה מצליחה; uid זר / attempts=7 / תאריך עתידי / קפיצה ברצף / עדכון / מחיקה נכשלים. רץ גם ב-Action.
 - אחרי פריסה: שני דפדפנים → מונה חי מתעדכן, לוח מובילים מציג את שניהם.

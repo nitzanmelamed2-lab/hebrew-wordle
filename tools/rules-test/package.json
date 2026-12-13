@@ -1,0 +1,14 @@
+{
+  "name": "hebrew-wordle-rules-test",
+  "private": true,
+  "type": "module",
+  "description": "בדיקות firestore.rules מול אמולטור Firestore. כלי פיתוח בלבד, נפרד מהאתר.",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-hebrew-wordle --config ../../firebase.json \"node --test rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}
