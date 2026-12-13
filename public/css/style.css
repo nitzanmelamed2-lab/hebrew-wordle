@@ -9,6 +9,7 @@
   --text: #3B2F2A;          /* חום כהה חם – ניגודיות ≥7.5 על כל הפסטלים */
   --muted: #7A6860;         /* 4.87 על הרקע */
   --border: #EBD8C6;
+  --surface-glass: rgba(255, 255, 255, 0.86); /* משטח לטקסט קטן מעל הרקע החי */
 
   /* צבעי משחק */
   --correct: #9FE3C4;       /* מנטה */
@@ -91,7 +92,7 @@ body {
 
 .app-subtitle {
   margin: 0.2rem 0 0;
-  color: var(--muted);
+  color: var(--text);   /* על הרקע החי – רק --text (ניגודיות) */
   font-size: var(--fs-subtitle);
   font-weight: 600;
 }
@@ -239,6 +240,192 @@ body {
   white-space: nowrap;
 }
 
+/* ---------- היום: מונה חי והתפלגות ---------- */
+
+.today-card h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.today-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.today-sub {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.dist {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dist li {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dist-label {
+  font-weight: 700;
+  text-align: center;
+}
+
+.dist-bar {
+  min-width: 2rem;
+  width: var(--w, 0%);
+  padding: 0.1rem 0.5rem;
+  border-radius: 8px;
+  border-bottom: 3px solid var(--absent-edge);
+  background: var(--absent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  transition: width 500ms ease;
+}
+
+.dist-bar.filled {
+  border-bottom-color: var(--correct-edge);
+  background: var(--correct);
+}
+
+.dist-bar.mine {
+  border-bottom-color: var(--accent-edge);
+  background: var(--accent);
+}
+
+.today-place {
+  margin: 0.8rem 0 0;
+  font-weight: 700;
+}
+
+/* ---------- לוח מובילים ---------- */
+
+.screen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.screen-top h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  margin-bottom: 0.8rem;
+  padding: 0.3rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab {
+  min-height: var(--tap);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--text);
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.lb-note {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.lb-note:empty,
+.lb-status:empty {
+  display: none;
+}
+
+.lb-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.lb-row + .lb-row {
+  border-top: 1px solid var(--border);
+}
+
+.lb-row.me {
+  border-top-color: transparent;
+  background: var(--present);
+}
+
+.lb-row.me + .lb-row {
+  border-top-color: transparent;
+}
+
+.lb-row.gap {
+  margin-top: 0.6rem;
+}
+
+.lb-rank {
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-detail {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lb-status {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -347,6 +534,9 @@ body.in-game #app {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
+  max-width: calc(8 * 3.4rem + 7 * 6px); /* כל השורות באותו רוחב, גם השורה העליונה (6 מקשים) */
+  margin-inline: auto;
   padding-bottom: 0.5rem;
   user-select: none;
 }
@@ -360,7 +550,7 @@ body.in-game #app {
 
 .key {
   flex: 1 1 0;
-  max-width: 3.4rem;
+  min-width: 0;
   min-height: var(--key-h);
   padding: 0;
   border: none;
@@ -734,7 +924,12 @@ body.in-game #app {
 /* ---------- קרדיט ---------- */
 
 .credit {
-  padding: 0.5rem 1rem 0.75rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 0.25rem auto 0.6rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--surface-glass);
   color: var(--muted);
   font-size: 0.75rem;
   text-align: center;
@@ -907,4 +1102,210 @@ body.on-home .logo {
 .btn-big {
   min-height: 60px;
   font-size: 1.25rem;
+}
+
+/* ---------- רקע חי: כתמי צבע ומשבצות מרחפות ---------- */
+
+.app-header,
+#app,
+.credit {
+  position: relative;
+  z-index: 1;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  opacity: 0.55;
+  will-change: transform;
+  animation: blob-drift 60s ease-in-out infinite alternate;
+}
+
+.blob-mint {
+  top: -30vmax;
+  inset-inline-start: -25vmax;
+  background: radial-gradient(circle at center, var(--correct) 0, transparent 65%);
+}
+
+.blob-butter {
+  top: 25vh;
+  inset-inline-end: -35vmax;
+  background: radial-gradient(circle at center, var(--present) 0, transparent 65%);
+  animation-duration: 72s;
+  animation-delay: -20s;
+}
+
+.blob-peach {
+  bottom: -40vmax;
+  inset-inline-start: -10vmax;
+  background: radial-gradient(circle at center, var(--accent) 0, transparent 62%);
+  opacity: 0.45;
+  animation-duration: 50s;
+  animation-delay: -35s;
+}
+
+@keyframes blob-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6vmax, 4vmax) scale(1.08); }
+  100% { transform: translate(-4vmax, 8vmax) scale(0.95); }
+}
+
+.bg-tile {
+  position: absolute;
+  inset-inline-start: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--s) * 0.22);
+  border-bottom: calc(var(--s) * 0.1) solid var(--edge);
+  background: var(--fill);
+  color: var(--text);
+  font-size: calc(var(--s) * 0.58);
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.35;
+  will-change: transform;
+  animation: tile-float var(--dur, 15s) ease-in-out var(--delay, 0s) infinite alternate;
+  transition: opacity 400ms ease;
+}
+
+.bg-tile.t-correct { --fill: var(--correct); --edge: var(--correct-edge); }
+.bg-tile.t-present { --fill: var(--present); --edge: var(--present-edge); }
+.bg-tile.t-absent { --fill: var(--absent); --edge: var(--absent-edge); }
+.bg-tile.t-accent { --fill: var(--accent); --edge: var(--accent-edge); }
+
+@keyframes tile-float {
+  0% { transform: translateY(0) rotate(calc(var(--tilt, 1) * -4deg)); }
+  100% { transform: translateY(-10px) rotate(calc(var(--tilt, 1) * 4deg)); }
+}
+
+/* כמה משבצות לפי רוחב המסך */
+.bg-tile.tier-2,
+.bg-tile.tier-3 {
+  display: none;
+}
+
+/* בטלפון במסך משחק – רק משבצות הכותרת, ושקופות יותר, כדי לא להפריע ללוח ולמקלדת */
+body.in-game .bg-tile:not(.top) {
+  opacity: 0;
+}
+
+body.in-game .bg-tile.top {
+  opacity: 0.2;
+}
+
+@media (min-width: 600px) {
+  .bg-tile.tier-2 {
+    display: grid;
+  }
+}
+
+/* ---------- פאנל צד ופריסת מחשב ---------- */
+
+.side-panel {
+  display: none;
+}
+
+.today-heading {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.today-top-title {
+  margin: 1rem 0 0.3rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.lb-row.compact {
+  min-height: 2.4rem;
+  padding-block: 0.2rem;
+  grid-template-columns: 1.8rem 1fr auto;
+}
+
+.lb-row.compact .lb-detail {
+  font-size: 0.8rem;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --fs-title: clamp(2.6rem, 3.6vw, 3.2rem);
+    --tile: clamp(62px, 6.2vw, 76px);
+    --tile-font: clamp(2rem, 2.6vw, 2.4rem);
+  }
+
+  .blob {
+    filter: blur(30px);
+  }
+
+  .bg-tile.tier-3 {
+    display: grid;
+  }
+
+  body.in-game .bg-tile:not(.top) {
+    opacity: 0.3;
+  }
+
+  #app,
+  body.in-game #app {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) 320px;
+    justify-content: center;
+    align-items: start;
+    column-gap: 2rem;
+    max-width: 960px;
+  }
+
+  #app > .screen {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .card {
+    padding: 1.5rem;
+  }
+
+  .side-panel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 1rem;
+  }
+
+  .side-panel .card + .btn {
+    margin-top: 0;
+  }
+
+  /* במחשב המונה מוצג בפאנל הצד */
+  #today-card {
+    display: none;
+  }
+
+  .game-screen:not([hidden]) {
+    min-height: calc(100dvh - 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .bg-tile {
+    animation: none !important;
+  }
 }
