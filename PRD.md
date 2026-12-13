@@ -84,7 +84,7 @@ CLAUDE.md            הנחיות עבודה ל-Claude (סגנון, מבנה, כ
 firebase.json        hosting: public/, firestore: rules
 .firebaserc          { "projects": { "default": "hebrew-wordle" } }
 firestore.rules
-package.json         רק {"type":"module","scripts":{"test":"node --test tests/"}} – בלי תלויות
+package.json         רק {"type":"module","scripts":{"test":"node --test tests/*.test.js"}} – בלי תלויות
 .github/workflows/deploy.yml
 tests/
   logic.test.js      בדיקות node:test ללוגיקה טהורה

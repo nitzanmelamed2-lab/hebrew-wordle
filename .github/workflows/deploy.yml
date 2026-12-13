@@ -29,7 +29,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Run tests
         run: if [ -d tests ]; then npm test; else echo "No tests yet"; fi
@@ -52,7 +52,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Run tests
         run: if [ -d tests ]; then npm test; else echo "No tests yet"; fi
