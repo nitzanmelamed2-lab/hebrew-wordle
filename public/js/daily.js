@@ -81,3 +81,19 @@ export function randomPracticeIndex(n, exclude = [], rng = Math.random) {
   if (pool.length === 0) return Math.floor(rng() * n);
   return pool[Math.floor(rng() * pool.length)];
 }
+
+const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** כמה שניות נשארו עד חצות בשעון ישראל (המילה היומית הבאה). */
+export function secondsUntilIsraelMidnight(now = new Date()) {
+  const parts = Object.fromEntries(
+    timeFormatter.formatToParts(now).map((p) => [p.type, Number(p.value)]),
+  );
+  return 24 * 3600 - (parts.hour * 3600 + parts.minute * 60 + parts.second);
+}

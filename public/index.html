@@ -90,20 +90,28 @@
         <div class="end-emoji" id="end-emoji"></div>
         <h2 id="end-title" class="end-title"></h2>
         <p class="end-subtitle" id="end-subtitle"></p>
-        <div class="end-word">
-          <span class="end-word-emoji" id="end-word-emoji"></span>
-          <span class="end-word-text" id="end-word"></span>
-        </div>
-        <p class="end-category" id="end-category"></p>
+
+        <figure class="reveal" aria-live="polite">
+          <div class="reveal-media" id="reveal-media"></div>
+          <figcaption>
+            <span class="end-word-text" id="end-word"></span>
+            <span class="end-category" id="end-category"></span>
+          </figcaption>
+          <p class="reveal-extract" id="reveal-extract" hidden></p>
+          <p class="reveal-credit" id="reveal-credit" hidden></p>
+        </figure>
+
         <dl class="end-stats">
           <div><dt>ניסיונות</dt><dd id="end-attempts"></dd></div>
           <div><dt>רמזים</dt><dd id="end-hints"></dd></div>
           <div><dt>זמן</dt><dd id="end-time"></dd></div>
         </dl>
         <p class="end-streak" id="end-streak" hidden></p>
+        <p class="end-next" id="end-next" hidden></p>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-primary" data-action="practice">משחק תרגול חדש</button>
+        <button type="button" class="btn btn-primary btn-big" id="share-btn">📋 שתף תוצאה</button>
+        <button type="button" class="btn" data-action="practice">משחק תרגול חדש</button>
         <button type="button" class="btn btn-ghost" data-goto="home">למסך הפתיחה</button>
       </div>
     </section>

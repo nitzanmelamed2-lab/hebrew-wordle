@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORDS, CATEGORIES, wordEmoji, isPluralForm } from '../public/js/words.js';
+import { WORDS, CATEGORIES, WIKI_TITLES, wordEmoji, isPluralForm } from '../public/js/words.js';
 import { normalizeWord, hasFinalForm, toDisplay, WORD_LENGTH } from '../public/js/logic.js';
 
 const FINALS = new Set(['ך', 'ם', 'ן', 'ף', 'ץ']);
@@ -74,4 +74,11 @@ test('categories have a name and an emoji', () => {
   for (const [key, { name, emoji }] of Object.entries(CATEGORIES)) {
     assert.ok(name && emoji, key);
   }
+});
+
+test('every WIKI_TITLES key is a word in the list', () => {
+  const words = new Set(WORDS.map((x) => x.w));
+  const missing = Object.keys(WIKI_TITLES).filter((w) => !words.has(w));
+  assert.deepEqual(missing, []);
+  assert.equal(WORDS.filter((x) => x.wiki).length, Object.keys(WIKI_TITLES).length);
 });

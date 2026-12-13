@@ -1,6 +1,6 @@
 // משחק הניחושים – נקודת כניסה: ניתוב בין מסכים וניהול המשחק.
 import { WORDS, CATEGORIES, wordEmoji } from './words.js';
-import { israelDate, dailyIndex, randomPracticeIndex } from './daily.js';
+import { israelDate, dailyIndex, randomPracticeIndex, secondsUntilIsraelMidnight } from './daily.js';
 import {
   WORD_LENGTH, MAX_GUESSES, MAX_HINTS, normalizeWord, isCompleteGuess, evaluateGuess,
   isSolved, mergeKeyStates, correctIndices, pickHintLetterIndex, nextHint,
@@ -10,6 +10,9 @@ import { Board } from './board.js';
 import { Keyboard, ENTER, BACKSPACE } from './keyboard.js';
 import { emojiElement } from './emoji.js';
 import * as storage from './storage.js';
+import { fetchWordSummary } from './wiki.js';
+import { buildShareText, copyText } from './share.js';
+import { launchConfetti } from './confetti.js';
 
 const SCREENS = ['home', 'game', 'end', 'leaderboard'];
 const MODE_TITLE = { daily: 'אתגר יומי', practice: 'תרגול' };
@@ -18,12 +21,16 @@ const END_DELAY_MS = 700;
 
 const $ = (id) => document.getElementById(id);
 
+let countdownTimer = null;
+let revealToken = 0;
+
 // ---------- כלים כלליים ----------
 
 export function showScreen(name) {
   for (const id of SCREENS) $(`screen-${id}`).hidden = id !== name;
   document.body.classList.toggle('in-game', name === 'game');
   document.body.classList.toggle('on-home', name === 'home');
+  if (name !== 'end') clearInterval(countdownTimer);
   if (name === 'home') updateHome();
   window.scrollTo(0, 0);
 }
@@ -204,7 +211,7 @@ async function finishGame() {
   }
   setTimeout(() => {
     busy = false;
-    showEnd();
+    showEnd({ celebrate: state.solved });
   }, state.solved ? END_DELAY_MS : END_DELAY_MS * 2.5);
 }
 
@@ -297,20 +304,24 @@ function onHintClick() {
 
 $('hint-btn').addEventListener('click', onHintClick);
 
-// ---------- מסך סיום (בסיסי; יורחב בשלב 9) ----------
+// ---------- מסך סיום ----------
 
-function showEnd() {
+function showEnd({ celebrate = false } = {}) {
   const w = word();
   const cat = CATEGORIES[w.c];
+  const n = state.guesses.length;
   $('end-emoji').replaceChildren(emojiElement(state.solved ? '🥳' : '😢'));
   $('end-title').textContent = state.solved ? 'כל הכבוד!' : 'לא הפעם…';
-  $('end-subtitle').textContent = state.solved
-    ? `פתרת ב-${state.guesses.length} ${state.guesses.length === 1 ? 'ניסיון' : 'ניסיונות'}`
-    : 'מחר יש מילה חדשה, ובתרגול אפשר לשחק עכשיו';
+  if (state.solved) {
+    $('end-subtitle').textContent = n === 1 ? 'פתרת בניסיון הראשון! 🤯' : `פתרת ב-${n} ניסיונות`;
+  } else {
+    $('end-subtitle').textContent = state.mode === 'daily'
+      ? 'מחר יש מילה חדשה – ובתרגול אפשר לשחק כבר עכשיו'
+      : 'רוצים לנסות מילה אחרת?';
+  }
   $('end-word').textContent = w.w;
-  $('end-word-emoji').textContent = wordEmoji(w);
   $('end-category').textContent = `${cat.emoji} ${cat.name}`;
-  $('end-attempts').textContent = state.solved ? `${state.guesses.length}/6` : 'X/6';
+  $('end-attempts').textContent = state.solved ? `${n}/6` : 'X/6';
   $('end-hints').textContent = String(state.hintsUsed);
   $('end-time').textContent = formatTime(timeSec());
 
@@ -320,8 +331,78 @@ function showEnd() {
     const s = storage.getPracticeStats();
     streakEl.textContent = `🔥 רצף ניצחונות: ${s.currentStreak} · שיא: ${s.bestStreak}`;
   }
+
+  startCountdown();
+  renderReveal(w);
   showScreen('end');
+  if (celebrate) launchConfetti();
 }
+
+/** תמונה והסבר מוויקיפדיה; אם אין – אימוג'י גדול ומונפש של המילה. */
+async function renderReveal(w) {
+  const token = ++revealToken;
+  const media = $('reveal-media');
+  const extract = $('reveal-extract');
+  const credit = $('reveal-credit');
+  media.className = 'reveal-media loading';
+  media.replaceChildren();
+  extract.hidden = true;
+  credit.hidden = true;
+
+  const showEmoji = () => {
+    media.className = 'reveal-media';
+    media.replaceChildren(emojiElement(wordEmoji(w), { remote: true }));
+  };
+
+  const summary = await fetchWordSummary(w);
+  if (token !== revealToken) return; // בינתיים נפתח מסך סיום אחר
+
+  if (summary?.image) {
+    const img = new Image();
+    img.className = 'reveal-photo';
+    img.alt = summary.title;
+    img.decoding = 'async';
+    img.addEventListener('load', () => { media.className = 'reveal-media'; }, { once: true });
+    img.addEventListener('error', showEmoji, { once: true });
+    img.src = summary.image;
+    media.replaceChildren(img);
+  } else {
+    showEmoji();
+  }
+
+  if (summary) {
+    extract.textContent = summary.extract;
+    extract.hidden = !summary.extract;
+    const link = document.createElement('a');
+    link.href = summary.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = `לערך "${summary.title}"`;
+    credit.replaceChildren(document.createTextNode('מתוך ויקיפדיה · '), link);
+    credit.hidden = false;
+  }
+}
+
+function startCountdown() {
+  clearInterval(countdownTimer);
+  const el = $('end-next');
+  el.hidden = state.mode !== 'daily';
+  if (el.hidden) return;
+  const tick = () => {
+    const sec = secondsUntilIsraelMidnight();
+    const h = Math.floor(sec / 3600);
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    el.textContent = `⏳ המילה הבאה בעוד ${h}:${m}:${s}`;
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+$('share-btn').addEventListener('click', async () => {
+  const ok = await copyText(buildShareText(state));
+  toast(ok ? 'התוצאה הועתקה – אפשר להדביק 📋' : 'לא הצלחתי להעתיק 😕', 2200);
+});
 
 // ---------- מסך פתיחה ----------
 

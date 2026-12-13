@@ -593,31 +593,113 @@ body.in-game #app {
   color: var(--muted);
 }
 
-.end-word {
-  display: inline-flex;
+.end-category {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* חשיפת המילה */
+
+.reveal {
+  margin: 1rem 0 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 1rem;
-  padding: 0.5rem 1.2rem;
+}
+
+.reveal-media {
+  width: min(220px, 60vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.reveal-media img.reveal-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: chip-in 500ms ease-out;
+}
+
+.reveal-media .emoji-anim,
+.reveal-media .emoji-text {
+  width: 70%;
+  height: 70%;
+  font-size: clamp(5rem, 28vw, 7.5rem);
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  animation: emoji-float 2.4s ease-in-out infinite;
+}
+
+.reveal-media.loading::after {
+  content: '';
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent-edge);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes emoji-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+
+.reveal figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.reveal .end-word-text {
+  padding: 0.3rem 1.1rem;
   border-radius: var(--radius);
   background: var(--correct);
   box-shadow: 0 4px 0 var(--correct-edge);
-}
-
-.end-word-text {
   font-size: clamp(2rem, 10vw, 2.6rem);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
 
-.end-word-emoji {
-  font-size: 2.2rem;
+.reveal-extract {
+  margin: 0.2rem 0 0;
+  text-align: start;
+  line-height: 1.6;
 }
 
-.end-category {
-  margin: 0.6rem 0 0;
+.reveal-credit {
+  margin: 0;
   color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.reveal-credit a {
+  color: var(--text);
   font-weight: 600;
+}
+
+.end-next {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
 }
 
 .end-stats {
