@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  nextPracticeStats, summarizeToday, rankToday, rankPractice, placeOf, barPercent,
+  nextPracticeStats, summarizeToday, rankToday, topToday, rankPractice, placeOf, barPercent,
 } from '../public/js/stats.js';
 
 test('nextPracticeStats: first game, win and loss', () => {
@@ -35,6 +35,13 @@ test('rankToday: attempts, then hints, then time, then earlier; failures exclude
   assert.deepEqual(rankToday(scores).map((s) => s.uid), ['e', 'c', 'b', 'a']);
   assert.equal(placeOf(rankToday(scores), 'b'), 3);
   assert.equal(placeOf(rankToday(scores), 'd'), 0);
+});
+
+test('topToday: first three solvers, fewer when not enough', () => {
+  assert.deepEqual(topToday(scores).map((s) => s.uid), ['e', 'c', 'b']);
+  assert.deepEqual(topToday(scores, 1).map((s) => s.uid), ['e']);
+  assert.deepEqual(topToday(scores.slice(3)).map((s) => s.uid), ['e']);
+  assert.deepEqual(topToday([]), []);
 });
 
 test('rankPractice: best streak, then wins, then fewer games; zero streaks hidden', () => {

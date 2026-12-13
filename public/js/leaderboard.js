@@ -1,6 +1,6 @@
 // תצוגת המונה החי ולוח המובילים. מקבל נתונים מוכנים (main.js מנהל את ההאזנה ל-Firebase).
 import {
-  summarizeToday, rankToday, rankPractice, placeOf, barPercent, LEADERBOARD_SIZE,
+  summarizeToday, rankToday, topToday, rankPractice, placeOf, barPercent, LEADERBOARD_SIZE,
 } from './stats.js';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -24,15 +24,16 @@ const playersText = (n) => (n === 1 ? 'שחקן אחד' : `${n} שחקנים`);
  * כרטיס "היום": כמה פתרו + התפלגות לפי ניסיונות.
  * @param {HTMLElement} container
  * @param {Array|null} scores  null = עוד לא נטען / אין חיבור → הכרטיס מוסתר
- * @param {{ myUid?: string, mine?: number }} options  mine = מספר הניסיונות שלי (להדגשה)
+ * @param {{ myUid?: string, mine?: number, heading?: string }} options  mine = מספר הניסיונות שלי (להדגשה)
  */
-export function renderTodayCard(container, scores, { myUid = '', mine = 0 } = {}) {
+export function renderTodayCard(container, scores, { myUid = '', mine = 0, heading = '' } = {}) {
   if (!scores) {
     container.hidden = true;
     return;
   }
   const { played, solved, distribution } = summarizeToday(scores);
   const parts = [];
+  if (heading) parts.push(el('p', 'today-heading', heading));
 
   const title = el('h3');
   if (solved === 0) {
@@ -61,15 +62,24 @@ export function renderTodayCard(container, scores, { myUid = '', mine = 0 } = {}
     parts.push(list);
   }
 
+  const top = topToday(scores);
+  if (top.length) {
+    parts.push(el('h4', 'today-top-title', '🏆 המובילים היום'));
+    const podium = el('ol', 'lb-list today-top');
+    podium.append(...top.map((s, i) => row(i + 1, s.nickname, todayDetail(s), s.uid === myUid, false, true)));
+    parts.push(podium);
+  }
+
   const place = placeOf(rankToday(scores), myUid);
-  if (place) parts.push(el('p', 'today-place', `🏅 המקום שלך היום: ${place} מתוך ${solved}`));
+  if (place > top.length) parts.push(el('p', 'today-place', `🏅 המקום שלך היום: ${place} מתוך ${solved}`));
 
   container.replaceChildren(...parts);
   container.hidden = false;
 }
 
-function row(rank, name, detail, isMe, gap = false) {
+function row(rank, name, detail, isMe, gap = false, compact = false) {
   const item = el('li', 'lb-row');
+  if (compact) item.classList.add('compact');
   if (isMe) item.classList.add('me');
   if (gap) item.classList.add('gap');
   item.append(

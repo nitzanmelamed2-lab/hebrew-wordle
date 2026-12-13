@@ -48,6 +48,11 @@ export function rankToday(scores) {
   return scores.filter((s) => s.solved).sort(compareToday);
 }
 
+/** n המובילים של היום (ברירת מחדל: 3). */
+export function topToday(scores, n = 3) {
+  return rankToday(scores).slice(0, n);
+}
+
 /** סדר לוח "תרגול": שיא רצף, ואז יותר ניצחונות, ואז פחות משחקים. */
 export function rankPractice(players) {
   return players
