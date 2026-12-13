@@ -1,0 +1,122 @@
+rules_version = '2';
+
+// כללי האבטחה של משחק הניחושים.
+// עקרון: קריאה מותרת לכולם (מונה חי ולוח מובילים), כתיבה רק של המשתמש המחובר
+// על המסמכים שלו, עם בדיקת שדות, סוגים וטווחים. כל השאר חסום.
+// בדיקות: tools/rules-test (אמולטור Firestore).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isInt(v, min, max) {
+      return v is int && v >= min && v <= max;
+    }
+
+    // תואם ל-cleanNickname ב-public/js/logic.js:
+    // 2–15 תווים; אותיות, סימנים, ספרות, רווח ו-_-'. ; בלי רווח בהתחלה או בסוף.
+    function validNickname(n) {
+      return n is string
+        && n.size() >= 2 && n.size() <= 15
+        && n.matches("^[\\p{L}\\p{M}\\p{N}_'.\\-]([\\p{L}\\p{M}\\p{N} _'.\\-]*[\\p{L}\\p{M}\\p{N}_'.\\-])?$");
+    }
+
+    // תאריך YYYY-MM-DD שקרוב לזמן השרת: מיום לפני חצות UTC של התאריך ועד יומיים אחריו.
+    // מכסה את הפרש השעות של ישראל ומשחק יומי שהתחיל לפני חצות והסתיים אחריה.
+    function validDate(d) {
+      return d is string
+        && d.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && request.time > timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2])) - duration.value(1, 'd')
+        && request.time < timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2])) + duration.value(2, 'd');
+    }
+
+    // ---------- תוצאות האתגר היומי: מסמך אחד לכל שחקן ביום, רק יצירה ----------
+    match /daily_scores/{docId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['nickname', 'date', 'attempts', 'hintsUsed', 'timeSec', 'solved', 'uid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['nickname', 'date', 'attempts', 'hintsUsed', 'timeSec', 'solved', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && validDate(request.resource.data.date)
+        && docId == request.resource.data.date + '_' + request.auth.uid
+        && isInt(request.resource.data.attempts, 1, 6)
+        && isInt(request.resource.data.hintsUsed, 0, 2)
+        && isInt(request.resource.data.timeSec, 1, 86400)
+        && request.resource.data.solved is bool
+        && (request.resource.data.solved || request.resource.data.attempts == 6)
+        && validNickname(request.resource.data.nickname)
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // ---------- סטטיסטיקת תרגול: רק בעל המסמך, ורק בצעדים של משחק אחד ----------
+    match /players/{uid} {
+      allow read: if true;
+
+      function validPlayer(p) {
+        return p.keys().hasOnly(['nickname', 'bestStreak', 'currentStreak', 'gamesPlayed', 'wins', 'updatedAt'])
+          && p.keys().hasAll(['nickname', 'bestStreak', 'currentStreak', 'gamesPlayed', 'wins', 'updatedAt'])
+          && isInt(p.gamesPlayed, 0, 1000000)
+          && isInt(p.wins, 0, 1000000)
+          && isInt(p.currentStreak, 0, 1000000)
+          && isInt(p.bestStreak, 0, 1000000)
+          && p.wins <= p.gamesPlayed
+          && p.currentStreak <= p.bestStreak
+          && p.bestStreak <= p.wins
+          && validNickname(p.nickname)
+          && p.updatedAt == request.time;
+      }
+
+      // ניצחון: משחק +1, ניצחון +1, רצף +1, שיא = המקסימום בין השיא הקודם לרצף החדש
+      function isWin(n, o) {
+        return n.gamesPlayed == o.gamesPlayed + 1
+          && n.wins == o.wins + 1
+          && n.currentStreak == o.currentStreak + 1
+          && n.bestStreak == (n.currentStreak > o.bestStreak ? n.currentStreak : o.bestStreak);
+      }
+
+      // הפסד: משחק +1, הרצף מתאפס, השיא נשאר
+      function isLoss(n, o) {
+        return n.gamesPlayed == o.gamesPlayed + 1
+          && n.wins == o.wins
+          && n.currentStreak == 0
+          && n.bestStreak == o.bestStreak;
+      }
+
+      // שינוי כינוי בלבד: כל המספרים נשארים
+      function isRename(n, o) {
+        return n.gamesPlayed == o.gamesPlayed
+          && n.wins == o.wins
+          && n.currentStreak == o.currentStreak
+          && n.bestStreak == o.bestStreak;
+      }
+
+      // יצירה: רק אחרי משחק התרגול הראשון
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && validPlayer(request.resource.data)
+        && request.resource.data.gamesPlayed == 1
+        && request.resource.data.currentStreak == request.resource.data.wins
+        && request.resource.data.bestStreak == request.resource.data.wins;
+
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && validPlayer(request.resource.data)
+        && (isWin(request.resource.data, resource.data)
+            || isLoss(request.resource.data, resource.data)
+            || isRename(request.resource.data, resource.data));
+
+      allow delete: if false;
+    }
+
+    // ---------- כל השאר חסום ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

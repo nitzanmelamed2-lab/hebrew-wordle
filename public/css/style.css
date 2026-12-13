@@ -1,0 +1,910 @@
+/* משחק הניחושים – מערכת עיצוב בהירה ופסטלית, mobile-first.
+   כל הצבעים והגדלים רק דרך המשתנים ב-:root. */
+
+:root {
+  /* רקע ומשטחים */
+  --bg: #FFF4E8;            /* שמנת-אפרסק */
+  --bg-2: #FFE9DA;          /* קצה הגרדיאנט */
+  --surface: #FFFFFF;
+  --text: #3B2F2A;          /* חום כהה חם – ניגודיות ≥7.5 על כל הפסטלים */
+  --muted: #7A6860;         /* 4.87 על הרקע */
+  --border: #EBD8C6;
+
+  /* צבעי משחק */
+  --correct: #9FE3C4;       /* מנטה */
+  --correct-edge: #4FAE85;
+  --present: #FDE68A;       /* חמאה */
+  --present-edge: #D9B23C;
+  --absent: #DDD3C7;        /* אפור-בז' */
+  --absent-edge: #B8AA9A;
+  --empty-edge: #E3CDB8;
+
+  /* הדגשה */
+  --accent: #FFB59A;        /* אפרסק-קורל, עם טקסט כהה */
+  --accent-edge: #E8896A;
+  --focus: #E8896A;
+  --error: #A2462A;         /* טקסט שגיאה – ניגודיות ≥5.2 */
+
+  /* צורה */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 6px 18px rgba(120, 80, 50, 0.12);
+  --shadow-sm: 0 2px 6px rgba(120, 80, 50, 0.10);
+
+  /* גדלים – גדלים עם רוחב המסך */
+  --fs-body: clamp(17px, 4.6vw, 19px);
+  --fs-title: clamp(2rem, 9vw, 2.8rem);
+  --fs-subtitle: clamp(1rem, 4.4vw, 1.2rem);
+  --tile: clamp(54px, 16.5vw, 70px);
+  --tile-font: clamp(1.7rem, 8vw, 2.2rem);
+  --key-h: clamp(52px, 13vw, 60px);
+  --tap: 52px;
+  --gap: clamp(6px, 1.8vw, 10px);
+
+  --font: 'Rubik', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+html {
+  font-size: var(--fs-body);
+  background: var(--bg-2);
+}
+
+body {
+  background: linear-gradient(180deg, var(--bg) 0, var(--bg-2) 100dvh, var(--bg-2) 100%);
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 400;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- כותרת ---------- */
+
+.app-header {
+  text-align: center;
+  padding: max(env(safe-area-inset-top), 0.9rem) 1rem 0.4rem;
+}
+
+.app-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.app-subtitle {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: var(--fs-subtitle);
+  font-weight: 600;
+}
+
+/* ---------- פריסה ---------- */
+
+#app {
+  flex: 1;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.card + .card,
+.card + .actions,
+.actions + .card {
+  margin-top: 1rem;
+}
+
+.placeholder {
+  color: var(--muted);
+  text-align: center;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ---------- כפתורים ---------- */
+
+.btn {
+  min-height: var(--tap);
+  padding: 0.8rem 1.1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent-edge);
+  font-weight: 800;
+}
+
+.btn-ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---------- משבצות (בסיס לשלבים הבאים) ---------- */
+
+.tile {
+  width: var(--tile);
+  height: var(--tile);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--empty-edge);
+  background: var(--surface);
+  font-size: var(--tile-font);
+  font-weight: 800;
+}
+
+.tile.correct {
+  background: var(--correct);
+  border-color: var(--correct);
+  border-bottom: 5px solid var(--correct-edge);
+}
+
+.tile.present {
+  background: var(--present);
+  border-color: var(--present);
+  border-bottom: 5px solid var(--present-edge);
+}
+
+.tile.absent {
+  background: var(--absent);
+  border-color: var(--absent);
+  border-bottom: 5px solid var(--absent-edge);
+}
+
+/* ---------- הודעות ---------- */
+
+.toast {
+  position: fixed;
+  top: 5rem;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: 90vw;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- זמני: שורת דוגמה בשלד ---------- */
+
+.demo-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+  margin-bottom: 1rem;
+}
+
+/* ---------- מסך משחק ---------- */
+
+body.in-game .app-header {
+  display: none;
+}
+
+body.in-game #app {
+  padding-block: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-screen:not([hidden]) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: calc(100dvh - 1rem - env(safe-area-inset-bottom));
+}
+
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: env(safe-area-inset-top);
+}
+
+.game-mode {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.icon-btn,
+.icon-btn-spacer {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+
+.icon-btn {
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.4rem;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* הלוח מתכווץ לפי גובה המסך כדי שהמקלדת תמיד תיכנס */
+.board {
+  --tile-fit: min(var(--tile), calc((100dvh - 370px) / 6.8));
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(5, max(44px, var(--tile-fit)));
+  gap: var(--gap);
+}
+
+.board .tile {
+  width: auto;
+  height: max(44px, var(--tile-fit));
+  font-size: calc(max(44px, var(--tile-fit)) * 0.5);
+  user-select: none;
+}
+
+.tile.filled {
+  border-color: var(--absent-edge);
+}
+
+/* ---------- מקלדת ---------- */
+
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 0.5rem;
+  user-select: none;
+}
+
+.kb-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  direction: ltr; /* כמו מקלדת עברית פיזית */
+}
+
+.key {
+  flex: 1 1 0;
+  max-width: 3.4rem;
+  min-height: var(--key-h);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: clamp(1.15rem, 5.4vw, 1.45rem);
+  font-weight: 600;
+  box-shadow: 0 2px 0 var(--border);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease;
+}
+
+.key:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.key:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.key.correct {
+  background: var(--correct);
+  box-shadow: 0 2px 0 var(--correct-edge);
+}
+
+.key.present {
+  background: var(--present);
+  box-shadow: 0 2px 0 var(--present-edge);
+}
+
+.key.absent {
+  background: var(--absent);
+  color: var(--muted);
+  box-shadow: 0 2px 0 var(--absent-edge);
+}
+
+.kb-actions {
+  direction: rtl;
+}
+
+.key-wide {
+  max-width: none;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.key-enter {
+  flex-grow: 1.6;
+  background: var(--accent);
+  box-shadow: 0 2px 0 var(--accent-edge);
+}
+
+/* ---------- אנימציות ---------- */
+
+@keyframes tile-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes tile-flip {
+  0% { transform: rotateX(0deg); }
+  50% { transform: rotateX(90deg); }
+  100% { transform: rotateX(0deg); }
+}
+
+@keyframes row-shake {
+  0%, 100% { transform: translateX(0); }
+  15%, 55% { transform: translateX(-8px); }
+  35%, 75% { transform: translateX(8px); }
+  90% { transform: translateX(-3px); }
+}
+
+@keyframes tile-bounce {
+  0%, 20% { transform: translateY(0); }
+  40% { transform: translateY(-28%); }
+  55% { transform: translateY(4%); }
+  70% { transform: translateY(-12%); }
+  85% { transform: translateY(1%); }
+  100% { transform: translateY(0); }
+}
+
+.tile.pop { animation: tile-pop 120ms ease-out; }
+.tile.flip { animation: tile-flip 500ms ease-in-out; }
+.tile.bounce { animation: tile-bounce 900ms ease-out; }
+.board-row.shake { animation: row-shake 450ms ease-in-out; }
+
+/* ---------- רמזים ---------- */
+
+.hint-btn {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.8rem;
+  border: 2px solid var(--present-edge);
+  border-radius: 999px;
+  background: var(--present);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.hint-btn.confirm {
+  background: var(--accent);
+  border-color: var(--accent-edge);
+}
+
+.hint-btn:disabled {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+.hint-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.hint-badge {
+  min-width: 1.5em;
+  padding: 0 0.3em;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.hint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hint-bar:empty,
+.hint-bar:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.hint-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.9rem 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-weight: 700;
+  animation: chip-in 400ms ease-out;
+}
+
+.hint-category[hidden],
+.hint-letters[hidden] {
+  display: none;
+}
+
+.hint-category .emoji-anim,
+.hint-category .emoji-text {
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.6rem;
+  line-height: 2.2rem;
+  text-align: center;
+}
+
+.hint-letters {
+  display: flex;
+  gap: 4px;
+}
+
+.hint-slot {
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 2px dashed var(--empty-edge);
+  font-weight: 800;
+}
+
+.hint-slot.revealed {
+  border: none;
+  background: var(--correct);
+  box-shadow: 0 2px 0 var(--correct-edge);
+  animation: chip-in 400ms ease-out;
+}
+
+@keyframes chip-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ---------- מסך סיום (בסיסי; יורחב בשלב 9) ---------- */
+
+.end-card {
+  text-align: center;
+}
+
+.end-emoji .emoji-anim,
+.end-emoji .emoji-text {
+  width: 6rem;
+  height: 6rem;
+  font-size: 4.5rem;
+  line-height: 6rem;
+  display: inline-block;
+}
+
+.end-title {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.8rem, 8vw, 2.3rem);
+  font-weight: 800;
+}
+
+.end-subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+
+.end-category {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* חשיפת המילה */
+
+.reveal {
+  margin: 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.reveal-media {
+  width: min(220px, 60vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.reveal-media img.reveal-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: chip-in 500ms ease-out;
+}
+
+.reveal-media .emoji-anim,
+.reveal-media .emoji-text {
+  width: 70%;
+  height: 70%;
+  font-size: clamp(5rem, 28vw, 7.5rem);
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  animation: emoji-float 2.4s ease-in-out infinite;
+}
+
+.reveal-media.loading::after {
+  content: '';
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent-edge);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes emoji-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+
+.reveal figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.reveal .end-word-text {
+  padding: 0.3rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--correct);
+  box-shadow: 0 4px 0 var(--correct-edge);
+  font-size: clamp(2rem, 10vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.reveal-extract {
+  margin: 0.2rem 0 0;
+  text-align: start;
+  line-height: 1.6;
+}
+
+.reveal-credit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.reveal-credit a {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.end-next {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.end-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1.2rem 0 0;
+}
+
+.end-stats div {
+  padding: 0.6rem 0.3rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.end-stats dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.end-stats dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.end-streak {
+  margin: 1rem 0 0;
+  font-weight: 700;
+}
+
+/* ---------- קרדיט ---------- */
+
+.credit {
+  padding: 0.5rem 1rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.credit a {
+  color: inherit;
+}
+
+body.in-game .credit {
+  display: none;
+}
+
+/* ---------- לוגו ---------- */
+
+.logo {
+  display: none;
+  width: min(220px, 60vw);
+  height: auto;
+  margin: 0.4rem auto 0.3rem;
+  overflow: visible;
+}
+
+body.on-home .logo {
+  display: block;
+}
+
+.logo-tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-drop 600ms cubic-bezier(0.3, 1.4, 0.6, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes logo-drop {
+  0% { transform: translateY(-40px) scale(0.6); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ---------- מסך פתיחה ---------- */
+
+.home-screen:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.home-screen .card + .card,
+.home-screen .card + .actions,
+.home-screen .actions + .card {
+  margin-top: 0;
+}
+
+.how-to summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--tap);
+}
+
+.how-to summary::-webkit-details-marker {
+  display: none;
+}
+
+.how-to summary::after {
+  content: '▾';
+  margin-inline-start: auto;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.how-to[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.how-to-emoji .emoji-anim,
+.how-to-emoji .emoji-text {
+  display: block;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.8rem;
+  line-height: 2.4rem;
+  text-align: center;
+}
+
+.how-to p {
+  margin: 0.6rem 0;
+}
+
+.how-to .demo-row .tile {
+  width: clamp(44px, 13vw, 54px);
+  height: clamp(44px, 13vw, 54px);
+  font-size: 1.5rem;
+}
+
+.legend {
+  margin: 0.8rem 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.swatch {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 6px;
+}
+
+.swatch.correct { background: var(--correct); box-shadow: 0 3px 0 var(--correct-edge); }
+.swatch.present { background: var(--present); box-shadow: 0 3px 0 var(--present-edge); }
+.swatch.absent { background: var(--absent); box-shadow: 0 3px 0 var(--absent-edge); }
+
+.how-to-more {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.nickname-card label {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 0.4rem;
+}
+
+.nickname-card input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.nickname-card input:focus {
+  outline: none;
+  border-color: var(--focus);
+  background: var(--surface);
+}
+
+.nickname-card.invalid input {
+  border-color: var(--accent-edge);
+  animation: row-shake 400ms;
+}
+
+.field-help {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.nickname-card.invalid .field-help {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.btn-big {
+  min-height: 60px;
+  font-size: 1.25rem;
+}

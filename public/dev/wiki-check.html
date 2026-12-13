@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>בדיקת ויקיפדיה – משחק הניחושים</title>
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { padding: 1rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    td, th { padding: 0.4rem; border-bottom: 1px solid var(--border); text-align: start; vertical-align: middle; }
+    img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+    .bad { background: var(--present); }
+  </style>
+</head>
+<body>
+  <h1>בדיקת ויקיפדיה</h1>
+  <p>דף פיתוח: לכל מילה – איזה ערך נמצא ואם יש תמונה. שורות צהובות = אין ערך מתאים או אין תמונה (יוצג אימוג'י).</p>
+  <p id="summary">טוען…</p>
+  <table><thead><tr><th>מילה</th><th>ערך</th><th>תמונה</th></tr></thead><tbody id="rows"></tbody></table>
+  <script type="module">
+    import { WORDS } from '../js/words.js';
+    import { fetchWordSummary } from '../js/wiki.js';
+    const rows = document.getElementById('rows');
+    let found = 0, withImage = 0, done = 0;
+    const queue = [...WORDS];
+    async function worker() {
+      while (queue.length) {
+        const word = queue.shift();
+        const s = await fetchWordSummary(word);
+        const tr = document.createElement('tr');
+        if (!s?.image) tr.className = 'bad';
+        tr.innerHTML = `<td>${word.w}</td><td>${s ? `<a href="${s.url}" target="_blank">${s.title}</a>` : '—'}</td>
+          <td>${s?.image ? `<img src="${s.image}" alt="">` : '—'}</td>`;
+        rows.append(tr);
+        if (s) found++;
+        if (s?.image) withImage++;
+        document.getElementById('summary').textContent =
+          `${++done}/${WORDS.length} נבדקו · נמצא ערך: ${found} · עם תמונה: ${withImage}`;
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF4E8">
+  <meta name="description" content="משחק הניחושים – מילה אחת, שישה ניסיונות. משחק ניחוש מילים בעברית.">
+  <title>משחק הניחושים – מילה אחת, שישה ניסיונות</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🟩</text></svg>">
+  <link rel="preload" href="fonts/rubik-hebrew-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <svg class="logo" viewBox="0 0 300 64" role="img" aria-label="לוגו: המילה ניחוש במשבצות צבעוניות">
+      <g class="logo-tiles" font-family="Rubik, system-ui, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
+        <g class="logo-tile" style="--i:0"><rect x="244" y="4" width="54" height="54" rx="12" style="fill:var(--correct)"/><rect x="244" y="52" width="54" height="6" rx="3" style="fill:var(--correct-edge)"/><text x="271" y="43" style="fill:var(--text)">נ</text></g>
+        <g class="logo-tile" style="--i:1"><rect x="183" y="4" width="54" height="54" rx="12" style="fill:var(--present)"/><rect x="183" y="52" width="54" height="6" rx="3" style="fill:var(--present-edge)"/><text x="210" y="43" style="fill:var(--text)">י</text></g>
+        <g class="logo-tile" style="--i:2"><rect x="122" y="4" width="54" height="54" rx="12" style="fill:var(--absent)"/><rect x="122" y="52" width="54" height="6" rx="3" style="fill:var(--absent-edge)"/><text x="149" y="43" style="fill:var(--text)">ח</text></g>
+        <g class="logo-tile" style="--i:3"><rect x="61" y="4" width="54" height="54" rx="12" style="fill:var(--correct)"/><rect x="61" y="52" width="54" height="6" rx="3" style="fill:var(--correct-edge)"/><text x="88" y="43" style="fill:var(--text)">ו</text></g>
+        <g class="logo-tile" style="--i:4"><rect x="0" y="4" width="54" height="54" rx="12" style="fill:var(--accent)"/><rect x="0" y="52" width="54" height="6" rx="3" style="fill:var(--accent-edge)"/><text x="27" y="43" style="fill:var(--text)">ש</text></g>
+      </g>
+    </svg>
+    <h1 class="app-title">משחק הניחושים</h1>
+    <p class="app-subtitle">מילה אחת, שישה ניסיונות</p>
+  </header>
+
+  <main id="app">
+    <!-- מסך פתיחה -->
+    <section id="screen-home" class="screen home-screen" aria-labelledby="home-heading" hidden>
+      <h2 id="home-heading" class="visually-hidden">מסך פתיחה</h2>
+
+      <details class="card how-to" id="how-to">
+        <summary>
+          <span class="how-to-emoji" id="how-to-emoji"></span>
+          <span>איך משחקים?</span>
+        </summary>
+        <p>מנחשים מילה בת <strong>5 אותיות</strong> ב-<strong>6 ניסיונות</strong>. אחרי כל ניחוש האותיות נצבעות:</p>
+        <div class="demo-row" aria-hidden="true">
+          <span class="tile correct">ג</span><span class="tile present">ל</span><span class="tile absent">י</span><span class="tile absent">ד</span><span class="tile absent">ה</span>
+        </div>
+        <ul class="legend">
+          <li><span class="swatch correct"></span><span><strong>ירוק</strong> – האות במקום הנכון (ג)</span></li>
+          <li><span class="swatch present"></span><span><strong>צהוב</strong> – האות במילה, אבל במקום אחר (ל)</span></li>
+          <li><span class="swatch absent"></span><span><strong>אפור</strong> – האות לא במילה</span></li>
+        </ul>
+        <p class="how-to-more">💡 תקועים? הרמז הראשון חושף את <strong>הנושא</strong>, השני – <strong>אות</strong>. רמזים נספרים בתוצאה. אחרי 4 ניסיונות הנושא נחשף לבד, בחינם.</p>
+        <p class="how-to-more">אותיות סופיות (ך ם ן ף ץ) נחשבות כמו הרגילות – פשוט מקלידים.</p>
+      </details>
+
+      <form class="card nickname-card" id="nickname-form" novalidate>
+        <label for="nickname">הכינוי שלך</label>
+        <input id="nickname" name="nickname" type="text" inputmode="text" autocomplete="nickname"
+          minlength="2" maxlength="15" placeholder="למשל: מלכת המילים" aria-describedby="nickname-help">
+        <p class="field-help" id="nickname-help">בין 2 ל-15 תווים. יופיע בלוח המובילים – בלי שם מלא.</p>
+      </form>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-big" data-action="daily" id="btn-daily">אתגר יומי</button>
+        <button type="button" class="btn btn-big" data-action="practice">תרגול</button>
+        <button type="button" class="btn btn-ghost" data-goto="leaderboard">🏆 לוח מובילים</button>
+      </div>
+
+      <div class="card today-card" id="today-card" hidden></div>
+    </section>
+
+    <!-- מסך משחק -->
+    <section id="screen-game" class="screen game-screen" aria-labelledby="game-heading" hidden>
+      <div class="game-top">
+        <button type="button" class="icon-btn" data-goto="home" aria-label="חזרה למסך הפתיחה">→</button>
+        <h2 id="game-heading" class="game-mode">אתגר יומי</h2>
+        <button type="button" class="hint-btn" id="hint-btn" aria-live="polite">
+          <span aria-hidden="true">💡</span>
+          <span class="hint-label" id="hint-label">רמז</span>
+          <span class="hint-badge" id="hint-badge">2</span>
+        </button>
+      </div>
+      <div class="hint-bar" id="hint-bar">
+        <div class="hint-category" id="hint-category" hidden></div>
+        <div class="hint-letters" id="hint-letters" hidden aria-label="אותיות שנחשפו"></div>
+      </div>
+      <div class="board" id="board" role="grid" aria-label="לוח הניחושים"></div>
+      <div class="keyboard" id="keyboard" aria-label="מקלדת"></div>
+    </section>
+
+    <!-- מסך סיום -->
+    <section id="screen-end" class="screen end-screen" aria-labelledby="end-title" hidden>
+      <div class="card end-card">
+        <div class="end-emoji" id="end-emoji"></div>
+        <h2 id="end-title" class="end-title"></h2>
+        <p class="end-subtitle" id="end-subtitle"></p>
+
+        <figure class="reveal" aria-live="polite">
+          <div class="reveal-media" id="reveal-media"></div>
+          <figcaption>
+            <span class="end-word-text" id="end-word"></span>
+            <span class="end-category" id="end-category"></span>
+          </figcaption>
+          <p class="reveal-extract" id="reveal-extract" hidden></p>
+          <p class="reveal-credit" id="reveal-credit" hidden></p>
+        </figure>
+
+        <dl class="end-stats">
+          <div><dt>ניסיונות</dt><dd id="end-attempts"></dd></div>
+          <div><dt>רמזים</dt><dd id="end-hints"></dd></div>
+          <div><dt>זמן</dt><dd id="end-time"></dd></div>
+        </dl>
+        <p class="end-streak" id="end-streak" hidden></p>
+        <p class="end-next" id="end-next" hidden></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-big" id="share-btn">📋 שתף תוצאה</button>
+        <button type="button" class="btn" data-action="practice">משחק תרגול חדש</button>
+        <button type="button" class="btn btn-ghost" data-goto="home">למסך הפתיחה</button>
+      </div>
+    </section>
+
+    <!-- לוח מובילים -->
+    <section id="screen-leaderboard" class="screen" aria-labelledby="lb-heading" hidden>
+      <h2 id="lb-heading">לוח מובילים</h2>
+      <div class="card"><p class="placeholder">בקרוב: לשוניות "היום" ו"תרגול".</p></div>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" data-goto="home">חזרה</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="credit">
+    אימוג'י מונפשים: <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a>
+    מאת Google, ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
