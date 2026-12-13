@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORDS, CATEGORIES } from '../public/js/words.js';
+import { WORDS, CATEGORIES, wordEmoji, isPluralForm } from '../public/js/words.js';
 import { normalizeWord, hasFinalForm, toDisplay, WORD_LENGTH } from '../public/js/logic.js';
 
 const FINALS = new Set(['ך', 'ם', 'ן', 'ף', 'ץ']);
@@ -44,12 +44,30 @@ test('no duplicates (after normalizing final letters)', () => {
   assert.deepEqual(dups, []);
 });
 
-test('every word has a valid category and an emoji', () => {
+test('every word has a valid category; emoji is optional but never text', () => {
   for (const { w, e, c } of WORDS) {
     assert.ok(c in CATEGORIES, `${w}: bad category ${c}`);
     assert.equal(typeof e, 'string', w);
-    assert.ok(e.length > 0 && !/[\wא-ת]/.test(e), `${w}: bad emoji ${e}`);
+    assert.ok(!/[\w\u05D0-\u05EA]/.test(e), `${w}: bad emoji ${e}`);
   }
+});
+
+test('wordEmoji falls back to the category emoji', () => {
+  assert.equal(wordEmoji({ w: 'אבטיח', e: '🍉', c: 'food' }), '🍉');
+  assert.equal(wordEmoji({ w: 'חומוס', e: '', c: 'food' }), CATEGORIES.food.emoji);
+  for (const word of WORDS) assert.ok(wordEmoji(word).length > 0, word.w);
+});
+
+test('plural forms are at most 20% of the list', () => {
+  const plural = WORDS.filter(({ w }) => isPluralForm(w)).length;
+  assert.ok(plural / WORDS.length <= 0.2, `${plural}/${WORDS.length} plural`);
+});
+
+test('isPluralForm', () => {
+  assert.ok(isPluralForm('פילים'));
+  assert.ok(isPluralForm('כוסות'));
+  assert.ok(!isPluralForm('שמיים'));
+  assert.ok(!isPluralForm('אבטיח'));
 });
 
 test('categories have a name and an emoji', () => {
