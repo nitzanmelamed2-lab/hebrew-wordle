@@ -28,8 +28,8 @@
         <p class="placeholder">בקרוב: הוראות, כינוי ובחירת מצב משחק.</p>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-primary" data-goto="game">אתגר יומי</button>
-        <button type="button" class="btn" data-goto="game">תרגול</button>
+        <button type="button" class="btn btn-primary" data-action="daily" id="btn-daily">אתגר יומי</button>
+        <button type="button" class="btn" data-action="practice">תרגול</button>
         <button type="button" class="btn btn-ghost" data-goto="leaderboard">לוח מובילים</button>
       </div>
     </section>
@@ -39,17 +39,40 @@
       <div class="game-top">
         <button type="button" class="icon-btn" data-goto="home" aria-label="חזרה למסך הפתיחה">→</button>
         <h2 id="game-heading" class="game-mode">אתגר יומי</h2>
-        <span class="icon-btn-spacer" aria-hidden="true"></span>
+        <button type="button" class="hint-btn" id="hint-btn" aria-live="polite">
+          <span aria-hidden="true">💡</span>
+          <span class="hint-label" id="hint-label">רמז</span>
+          <span class="hint-badge" id="hint-badge">2</span>
+        </button>
+      </div>
+      <div class="hint-bar" id="hint-bar">
+        <div class="hint-category" id="hint-category" hidden></div>
+        <div class="hint-letters" id="hint-letters" hidden aria-label="אותיות שנחשפו"></div>
       </div>
       <div class="board" id="board" role="grid" aria-label="לוח הניחושים"></div>
       <div class="keyboard" id="keyboard" aria-label="מקלדת"></div>
     </section>
 
     <!-- מסך סיום -->
-    <section id="screen-end" class="screen" aria-labelledby="end-heading" hidden>
-      <h2 id="end-heading" class="visually-hidden">סיום</h2>
-      <div class="card"><p class="placeholder">בקרוב: חשיפת המילה, תוצאה ושיתוף.</p></div>
+    <section id="screen-end" class="screen end-screen" aria-labelledby="end-title" hidden>
+      <div class="card end-card">
+        <div class="end-emoji" id="end-emoji"></div>
+        <h2 id="end-title" class="end-title"></h2>
+        <p class="end-subtitle" id="end-subtitle"></p>
+        <div class="end-word">
+          <span class="end-word-emoji" id="end-word-emoji"></span>
+          <span class="end-word-text" id="end-word"></span>
+        </div>
+        <p class="end-category" id="end-category"></p>
+        <dl class="end-stats">
+          <div><dt>ניסיונות</dt><dd id="end-attempts"></dd></div>
+          <div><dt>רמזים</dt><dd id="end-hints"></dd></div>
+          <div><dt>זמן</dt><dd id="end-time"></dd></div>
+        </dl>
+        <p class="end-streak" id="end-streak" hidden></p>
+      </div>
       <div class="actions">
+        <button type="button" class="btn btn-primary" data-action="practice">משחק תרגול חדש</button>
         <button type="button" class="btn btn-ghost" data-goto="home">למסך הפתיחה</button>
       </div>
     </section>
@@ -63,6 +86,11 @@
       </div>
     </section>
   </main>
+
+  <footer class="credit">
+    אימוג'י מונפשים: <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a>
+    מאת Google, ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+  </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

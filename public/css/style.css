@@ -314,7 +314,7 @@ body.in-game #app {
 
 /* הלוח מתכווץ לפי גובה המסך כדי שהמקלדת תמיד תיכנס */
 .board {
-  --tile-fit: min(var(--tile), calc((100dvh - 330px) / 6.8));
+  --tile-fit: min(var(--tile), calc((100dvh - 370px) / 6.8));
   flex: 1;
   display: grid;
   align-content: center;
@@ -450,3 +450,216 @@ body.in-game #app {
 .tile.flip { animation: tile-flip 500ms ease-in-out; }
 .tile.bounce { animation: tile-bounce 900ms ease-out; }
 .board-row.shake { animation: row-shake 450ms ease-in-out; }
+
+/* ---------- רמזים ---------- */
+
+.hint-btn {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.8rem;
+  border: 2px solid var(--present-edge);
+  border-radius: 999px;
+  background: var(--present);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.hint-btn.confirm {
+  background: var(--accent);
+  border-color: var(--accent-edge);
+}
+
+.hint-btn:disabled {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+.hint-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.hint-badge {
+  min-width: 1.5em;
+  padding: 0 0.3em;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.hint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hint-bar:empty,
+.hint-bar:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.hint-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.9rem 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-weight: 700;
+  animation: chip-in 400ms ease-out;
+}
+
+.hint-category[hidden],
+.hint-letters[hidden] {
+  display: none;
+}
+
+.hint-category .emoji-anim,
+.hint-category .emoji-text {
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.6rem;
+  line-height: 2.2rem;
+  text-align: center;
+}
+
+.hint-letters {
+  display: flex;
+  gap: 4px;
+}
+
+.hint-slot {
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 2px dashed var(--empty-edge);
+  font-weight: 800;
+}
+
+.hint-slot.revealed {
+  border: none;
+  background: var(--correct);
+  box-shadow: 0 2px 0 var(--correct-edge);
+  animation: chip-in 400ms ease-out;
+}
+
+@keyframes chip-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ---------- מסך סיום (בסיסי; יורחב בשלב 9) ---------- */
+
+.end-card {
+  text-align: center;
+}
+
+.end-emoji .emoji-anim,
+.end-emoji .emoji-text {
+  width: 6rem;
+  height: 6rem;
+  font-size: 4.5rem;
+  line-height: 6rem;
+  display: inline-block;
+}
+
+.end-title {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.8rem, 8vw, 2.3rem);
+  font-weight: 800;
+}
+
+.end-subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+
+.end-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: var(--radius);
+  background: var(--correct);
+  box-shadow: 0 4px 0 var(--correct-edge);
+}
+
+.end-word-text {
+  font-size: clamp(2rem, 10vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.end-word-emoji {
+  font-size: 2.2rem;
+}
+
+.end-category {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.end-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1.2rem 0 0;
+}
+
+.end-stats div {
+  padding: 0.6rem 0.3rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.end-stats dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.end-stats dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.end-streak {
+  margin: 1rem 0 0;
+  font-weight: 700;
+}
+
+/* ---------- קרדיט ---------- */
+
+.credit {
+  padding: 0.5rem 1rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.credit a {
+  color: inherit;
+}
+
+body.in-game .credit {
+  display: none;
+}

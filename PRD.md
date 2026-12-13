@@ -114,10 +114,12 @@ public/
   js/firebase.js     init (SDK 13.5.0 מ-gstatic), signInAnonymously, שמירה/קריאה/onSnapshot
   js/wiki.js         fetch ל-he.wikipedia.org/api/rest_v1/page/summary/{title}
   js/confetti.js     קונפטי ב-canvas, בלי ספרייה
+  js/emoji.js        אימוג'י מונפש (מקומי/gstatic) עם fallback לטקסט ולמצב הפחתת תנועה
   js/share.js        בניית רשת אימוג'י והעתקה ללוח
 ```
 tools/
   words-review.mjs   כלי פיתוח: יוצר את docs/words-review.md מ-words.js
+  fetch-emoji.sh     כלי פיתוח: מוריד אימוג'י Noto מונפשים קבועים ומקטין ל-128px (ffmpeg) → public/assets/emoji/
   render-images.cjs  כלי פיתוח (Playwright): SVG → PNG לאייקונים ול-og:image. לא רץ ב-CI.
 `logic.js`, `daily.js`, `words.js` ללא תלות ב-DOM/Firebase – כדי שאפשר לבדוק אותם ב-Node.
 
@@ -136,6 +138,7 @@ tools/
 - **קטגוריות**: `CATEGORIES` ב-`words.js` – רשימה קבועה, מפתח באנגלית → `{ name, emoji }`:
   `food` אוכל 🍽️ · `animals` חיות 🐾 · `home` בבית 🏠 · `nature` טבע 🌿 · `clothing` לבוש 👕 · `road` בדרכים 🚦 (כלי רכב, רמזור, תמרור, גשר, דרכון, בניין ומקומות בעיר) · `leisure` פנאי וצעצועים 🎨.
   לכל מילה שדה `c` שחייב להיות מפתח קיים (נבדק ב-`tests/`).
+- **אישור רמז**: לחיצה ראשונה על כפתור הרמז מבקשת אישור ("בטוח? לחצו שוב", 3 שניות), כי רמז נספר בתוצאה.
 - **רמזים** (עד 2, `hintsUsed` 0–2):
   - לחיצה ראשונה חושפת את הקטגוריה בפס מעל הלוח ("נושא: חיות 🐾").
   - לחיצה שנייה חושפת אות אקראית מתוך המקומות שעדיין לא ירוקים: תא ירוק עם 💡 בפס הרמזים, והאות נצבעת ירוק במקלדת.
