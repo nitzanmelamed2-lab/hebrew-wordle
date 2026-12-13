@@ -12,6 +12,13 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="blob blob-mint"></div>
+    <div class="blob blob-butter"></div>
+    <div class="blob blob-peach"></div>
+    <div class="bg-tiles" id="bg-tiles"></div>
+  </div>
+
   <header class="app-header">
     <svg class="logo" viewBox="0 0 300 64" role="img" aria-label="לוגו: המילה ניחוש במשבצות צבעוניות">
       <g class="logo-tiles" font-family="Rubik, system-ui, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
@@ -138,6 +145,12 @@
         <button type="button" class="btn btn-ghost" data-goto="home">חזרה</button>
       </div>
     </section>
+
+    <!-- פאנל צד (מחשב, מ-900px) -->
+    <aside class="side-panel" id="side-panel" aria-label="היום במשחק" hidden>
+      <div class="card today-card" id="side-today" aria-live="polite" hidden></div>
+      <button type="button" class="btn btn-ghost" data-goto="leaderboard">🏆 ללוח המלא</button>
+    </aside>
   </main>
 
   <footer class="credit">

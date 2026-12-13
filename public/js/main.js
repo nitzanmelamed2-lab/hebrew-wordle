@@ -13,6 +13,7 @@ import * as storage from './storage.js';
 import { fetchWordSummary } from './wiki.js';
 import { buildShareText, copyText } from './share.js';
 import { launchConfetti, stopConfetti } from './confetti.js';
+import { renderBackdrop } from './backdrop.js';
 import { nextPracticeStats } from './stats.js';
 import {
   renderTodayCard, renderTodayBoard, renderPracticeBoard, renderBoardMessage, formatTime,
@@ -633,6 +634,7 @@ function stopPracticeWatch() {
 
 /** ציור מחדש של כל מה שמוצג עכשיו ותלוי בנתונים החיים. */
 function renderLive() {
+  renderTodayCard($('side-today'), today.scores, { myUid, heading: 'היום במשחק' });
   if (!$('screen-home').hidden) renderTodayCard($('today-card'), today.scores, { myUid });
   if (!$('screen-end').hidden) renderEndToday();
   if (!$('screen-leaderboard').hidden) renderLeaderboard();
@@ -686,6 +688,8 @@ document.querySelector('.tabs').addEventListener('click', (event) => {
 
 // ---------- אתחול ----------
 
+renderBackdrop($('bg-tiles'));
+$('side-panel').hidden = false;
 initHome();
 showScreen('home');
 
