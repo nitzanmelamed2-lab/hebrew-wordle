@@ -58,13 +58,16 @@ function handleKey(key) {
     return;
   } else if (game.current.length < WORD_LENGTH) {
     game.current.push(key);
+    board.setTyping(row, game.current, game.current.length - 1);
+    return;
   }
   board.setTyping(row, game.current);
 }
 
-function submitGuess() {
+async function submitGuess() {
   const row = game.guesses.length;
   if (!isCompleteGuess(game.current)) {
+    board.shakeRow(row);
     toast('צריך 5 אותיות');
     return;
   }
@@ -74,11 +77,14 @@ function submitGuess() {
   game.results.push(result);
   game.current = [];
   game.keyStates = mergeKeyStates(game.keyStates, guess, result);
-  board.setResult(row, guess, result);
+  keyboard.setEnabled(false);
+  await board.revealRow(row, guess, result);
   keyboard.setStates(game.keyStates);
+  keyboard.setEnabled(true);
 
   if (isSolved(result)) {
     game.finished = true;
+    await board.bounceRow(row);
     toast('כל הכבוד! 🎉', 3000);
   } else if (game.guesses.length === MAX_GUESSES) {
     game.finished = true;
