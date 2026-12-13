@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <!-- תבנית לתמונת השיתוף (og.png, ‏1200×630). מצולמת ע"י tools/render-images.mjs. -->
+  <link rel="stylesheet" href="../public/css/fonts.css">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <style>
+    html, body { width: 1200px; height: 630px; overflow: hidden; }
+    body { display: grid; place-items: center; padding: 0; min-height: 0; }
+    .og { position: relative; z-index: 1; text-align: center; }
+    .og .logo { display: block; width: 420px; margin: 0 auto 18px; }
+    .og .logo-tile { animation: none; }
+    .og h1 { margin: 0; font-size: 104px; font-weight: 800; line-height: 1.05; color: var(--text); }
+    .og p { margin: 14px 0 0; font-size: 42px; font-weight: 600; color: var(--text); }
+    .og .demo { display: flex; justify-content: center; gap: 12px; margin-top: 34px; direction: rtl; }
+    .og .demo .tile { --tile: 76px; width: 76px; height: 76px; font-size: 44px; }
+    .og .url {
+      display: inline-block; margin-top: 30px; padding: 8px 26px; border-radius: 999px;
+      background: var(--surface-glass); color: var(--text); font-size: 28px; font-weight: 600; direction: ltr;
+    }
+    .backdrop { position: absolute; }
+    .bg-tile { animation: none; opacity: 0.45; }
+    .blob { animation: none; }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="blob blob-mint"></div>
+    <div class="blob blob-butter"></div>
+    <div class="blob blob-peach"></div>
+    <div class="bg-tiles">
+      <span class="bg-tile t-present" style="--x:5%;--y:9%;--s:74px">מ</span>
+      <span class="bg-tile t-correct" style="--x:12%;--y:68%;--s:92px">ש</span>
+      <span class="bg-tile t-accent" style="--x:3%;--y:40%;--s:58px">ל</span>
+      <span class="bg-tile t-absent" style="--x:88%;--y:12%;--s:84px">ק</span>
+      <span class="bg-tile t-correct" style="--x:84%;--y:60%;--s:70px">ה</span>
+      <span class="bg-tile t-present" style="--x:92%;--y:80%;--s:56px">ב</span>
+    </div>
+  </div>
+  <main class="og">
+    <!--LOGO-->
+    <h1>משחק הניחושים</h1>
+    <p>מילה אחת, שישה ניסיונות</p>
+    <div class="demo" aria-hidden="true">
+      <span class="tile correct">ג</span><span class="tile present">ל</span><span class="tile absent">י</span><span class="tile absent">ד</span><span class="tile correct">ה</span>
+    </div>
+    <span class="url">hebrew-wordle.web.app</span>
+  </main>
+</body>
+</html>

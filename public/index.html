@@ -4,9 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFF4E8">
-  <meta name="description" content="משחק הניחושים – מילה אחת, שישה ניסיונות. משחק ניחוש מילים בעברית.">
+  <meta name="description" content="משחק הניחושים – מילה אחת, שישה ניסיונות. משחק ניחוש מילים בעברית: אתגר יומי, תרגול ולוח מובילים.">
   <title>משחק הניחושים – מילה אחת, שישה ניסיונות</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🟩</text></svg>">
+
+  <!-- סמלים ו-manifest (נוצרים ב-tools/make-icons.py + tools/render-images.mjs) -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-title" content="משחק הניחושים">
+
+  <!-- שיתוף קישור (וואטסאפ, Padlet וכו') -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:site_name" content="משחק הניחושים">
+  <meta property="og:title" content="משחק הניחושים – מילה אחת, שישה ניסיונות">
+  <meta property="og:description" content="מנחשים מילה בעברית בת 5 אותיות ב-6 ניסיונות. אתגר יומי, תרגול ולוח מובילים.">
+  <meta property="og:url" content="https://hebrew-wordle.web.app/">
+  <meta property="og:image" content="https://hebrew-wordle.web.app/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="משחק הניחושים – מילה אחת, שישה ניסיונות">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="משחק הניחושים – מילה אחת, שישה ניסיונות">
+  <meta name="twitter:description" content="מנחשים מילה בעברית בת 5 אותיות ב-6 ניסיונות.">
+  <meta name="twitter:image" content="https://hebrew-wordle.web.app/assets/og.png">
   <link rel="preload" href="fonts/rubik-hebrew-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
