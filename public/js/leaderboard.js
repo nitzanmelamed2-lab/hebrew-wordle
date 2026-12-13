@@ -82,9 +82,12 @@ function row(rank, name, detail, isMe, gap = false, compact = false) {
   if (compact) item.classList.add('compact');
   if (isMe) item.classList.add('me');
   if (gap) item.classList.add('gap');
+  // השורה שלי מסומנת רק בהדגשה – בלי תוספת גלויה שחותכת את הכינוי; לקוראי מסך – טקסט נסתר
+  const nameEl = el('span', 'lb-name', name);
+  if (isMe) nameEl.append(el('span', 'visually-hidden', ' (השורה שלך)'));
   item.append(
     el('span', 'lb-rank', MEDALS[rank - 1] ?? String(rank)),
-    el('span', 'lb-name', isMe ? `${name} (את/ה)` : name),
+    nameEl,
     el('span', 'lb-detail', detail),
   );
   if (isMe) item.setAttribute('aria-current', 'true');

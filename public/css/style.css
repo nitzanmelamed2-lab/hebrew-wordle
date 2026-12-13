@@ -534,6 +534,9 @@ body.in-game #app {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
+  max-width: calc(8 * 3.4rem + 7 * 6px); /* כל השורות באותו רוחב, גם השורה העליונה (6 מקשים) */
+  margin-inline: auto;
   padding-bottom: 0.5rem;
   user-select: none;
 }
@@ -547,7 +550,7 @@ body.in-game #app {
 
 .key {
   flex: 1 1 0;
-  max-width: 3.4rem;
+  min-width: 0;
   min-height: var(--key-h);
   padding: 0;
   border: none;
