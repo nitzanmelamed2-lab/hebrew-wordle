@@ -13,25 +13,56 @@
 </head>
 <body>
   <header class="app-header">
+    <svg class="logo" viewBox="0 0 300 64" role="img" aria-label="לוגו: המילה ניחוש במשבצות צבעוניות">
+      <g class="logo-tiles" font-family="Rubik, system-ui, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
+        <g class="logo-tile" style="--i:0"><rect x="244" y="4" width="54" height="54" rx="12" style="fill:var(--correct)"/><rect x="244" y="52" width="54" height="6" rx="3" style="fill:var(--correct-edge)"/><text x="271" y="43" style="fill:var(--text)">נ</text></g>
+        <g class="logo-tile" style="--i:1"><rect x="183" y="4" width="54" height="54" rx="12" style="fill:var(--present)"/><rect x="183" y="52" width="54" height="6" rx="3" style="fill:var(--present-edge)"/><text x="210" y="43" style="fill:var(--text)">י</text></g>
+        <g class="logo-tile" style="--i:2"><rect x="122" y="4" width="54" height="54" rx="12" style="fill:var(--absent)"/><rect x="122" y="52" width="54" height="6" rx="3" style="fill:var(--absent-edge)"/><text x="149" y="43" style="fill:var(--text)">ח</text></g>
+        <g class="logo-tile" style="--i:3"><rect x="61" y="4" width="54" height="54" rx="12" style="fill:var(--correct)"/><rect x="61" y="52" width="54" height="6" rx="3" style="fill:var(--correct-edge)"/><text x="88" y="43" style="fill:var(--text)">ו</text></g>
+        <g class="logo-tile" style="--i:4"><rect x="0" y="4" width="54" height="54" rx="12" style="fill:var(--accent)"/><rect x="0" y="52" width="54" height="6" rx="3" style="fill:var(--accent-edge)"/><text x="27" y="43" style="fill:var(--text)">ש</text></g>
+      </g>
+    </svg>
     <h1 class="app-title">משחק הניחושים</h1>
     <p class="app-subtitle">מילה אחת, שישה ניסיונות</p>
   </header>
 
   <main id="app">
     <!-- מסך פתיחה -->
-    <section id="screen-home" class="screen" aria-labelledby="home-heading">
+    <section id="screen-home" class="screen home-screen" aria-labelledby="home-heading" hidden>
       <h2 id="home-heading" class="visually-hidden">מסך פתיחה</h2>
-      <div class="card">
+
+      <details class="card how-to" id="how-to">
+        <summary>
+          <span class="how-to-emoji" id="how-to-emoji"></span>
+          <span>איך משחקים?</span>
+        </summary>
+        <p>מנחשים מילה בת <strong>5 אותיות</strong> ב-<strong>6 ניסיונות</strong>. אחרי כל ניחוש האותיות נצבעות:</p>
         <div class="demo-row" aria-hidden="true">
-          <span class="tile correct">מ</span><span class="tile present">י</span><span class="tile absent">ל</span><span class="tile">ה</span>
+          <span class="tile correct">ג</span><span class="tile present">ל</span><span class="tile absent">י</span><span class="tile absent">ד</span><span class="tile absent">ה</span>
         </div>
-        <p class="placeholder">בקרוב: הוראות, כינוי ובחירת מצב משחק.</p>
-      </div>
+        <ul class="legend">
+          <li><span class="swatch correct"></span><span><strong>ירוק</strong> – האות במקום הנכון (ג)</span></li>
+          <li><span class="swatch present"></span><span><strong>צהוב</strong> – האות במילה, אבל במקום אחר (ל)</span></li>
+          <li><span class="swatch absent"></span><span><strong>אפור</strong> – האות לא במילה</span></li>
+        </ul>
+        <p class="how-to-more">💡 תקועים? הרמז הראשון חושף את <strong>הנושא</strong>, השני – <strong>אות</strong>. רמזים נספרים בתוצאה. אחרי 4 ניסיונות הנושא נחשף לבד, בחינם.</p>
+        <p class="how-to-more">אותיות סופיות (ך ם ן ף ץ) נחשבות כמו הרגילות – פשוט מקלידים.</p>
+      </details>
+
+      <form class="card nickname-card" id="nickname-form" novalidate>
+        <label for="nickname">הכינוי שלך</label>
+        <input id="nickname" name="nickname" type="text" inputmode="text" autocomplete="nickname"
+          minlength="2" maxlength="15" placeholder="למשל: מלכת המילים" aria-describedby="nickname-help">
+        <p class="field-help" id="nickname-help">בין 2 ל-15 תווים. יופיע בלוח המובילים – בלי שם מלא.</p>
+      </form>
+
       <div class="actions">
-        <button type="button" class="btn btn-primary" data-action="daily" id="btn-daily">אתגר יומי</button>
-        <button type="button" class="btn" data-action="practice">תרגול</button>
-        <button type="button" class="btn btn-ghost" data-goto="leaderboard">לוח מובילים</button>
+        <button type="button" class="btn btn-primary btn-big" data-action="daily" id="btn-daily">אתגר יומי</button>
+        <button type="button" class="btn btn-big" data-action="practice">תרגול</button>
+        <button type="button" class="btn btn-ghost" data-goto="leaderboard">🏆 לוח מובילים</button>
       </div>
+
+      <div class="card today-card" id="today-card" hidden></div>
     </section>
 
     <!-- מסך משחק -->

@@ -4,7 +4,7 @@ import { israelDate, dailyIndex, randomPracticeIndex } from './daily.js';
 import {
   WORD_LENGTH, MAX_GUESSES, MAX_HINTS, normalizeWord, isCompleteGuess, evaluateGuess,
   isSolved, mergeKeyStates, correctIndices, pickHintLetterIndex, nextHint,
-  shouldAutoRevealCategory, toDisplay,
+  shouldAutoRevealCategory, toDisplay, cleanNickname,
 } from './logic.js';
 import { Board } from './board.js';
 import { Keyboard, ENTER, BACKSPACE } from './keyboard.js';
@@ -23,6 +23,7 @@ const $ = (id) => document.getElementById(id);
 export function showScreen(name) {
   for (const id of SCREENS) $(`screen-${id}`).hidden = id !== name;
   document.body.classList.toggle('in-game', name === 'game');
+  document.body.classList.toggle('on-home', name === 'home');
   if (name === 'home') updateHome();
   window.scrollTo(0, 0);
 }
@@ -324,6 +325,46 @@ function showEnd() {
 
 // ---------- מסך פתיחה ----------
 
+const nicknameInput = $('nickname');
+const nicknameForm = $('nickname-form');
+
+function initHome() {
+  const saved = storage.getNickname();
+  nicknameInput.value = saved;
+  // ביקור ראשון: ההוראות פתוחות
+  $('how-to').open = !saved;
+  $('how-to-emoji').replaceChildren(emojiElement('🤔'));
+  const helpText = $('nickname-help').textContent;
+  nicknameInput.addEventListener('input', () => {
+    nicknameForm.classList.remove('invalid');
+    $('nickname-help').textContent = helpText;
+  });
+  nicknameInput.addEventListener('change', () => {
+    const name = cleanNickname(nicknameInput.value);
+    if (name) storage.setNickname(name);
+  });
+  nicknameForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    nicknameInput.blur();
+  });
+}
+
+/** בודק שיש כינוי תקין לפני משחק. מחזיר true אם אפשר להתחיל. */
+function ensureNickname() {
+  const name = cleanNickname(nicknameInput.value);
+  if (name) {
+    nicknameInput.value = name;
+    storage.setNickname(name);
+    return true;
+  }
+  nicknameForm.classList.remove('invalid');
+  void nicknameForm.offsetWidth;
+  nicknameForm.classList.add('invalid');
+  $('nickname-help').textContent = 'כדי להתחיל צריך כינוי: בין 2 ל-15 תווים (אותיות, ספרות, רווח)';
+  nicknameInput.focus();
+  return false;
+}
+
 function updateHome() {
   const saved = storage.loadGame('daily');
   const doneToday = saved?.finished && saved.date === israelDate();
@@ -334,10 +375,13 @@ function updateHome() {
 
 document.addEventListener('click', (event) => {
   const action = event.target.closest('[data-action]')?.dataset.action;
-  if (action === 'daily') return startDaily();
-  if (action === 'practice') return startPractice();
+  if (action === 'daily' || action === 'practice') {
+    if (!$('screen-home').hidden && !ensureNickname()) return;
+    return action === 'daily' ? startDaily() : startPractice();
+  }
   const target = event.target.closest('[data-goto]');
   if (target) showScreen(target.dataset.goto);
 });
 
+initHome();
 showScreen('home');

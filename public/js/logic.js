@@ -141,3 +141,19 @@ export function nextHint({ hintsUsed, categoryRevealed, lettersAvailable = true 
 export function shouldAutoRevealCategory({ guessesCount, solved, categoryRevealed }) {
   return !solved && categoryRevealed === 'none' && guessesCount >= AUTO_REVEAL_AFTER;
 }
+
+export const NICKNAME_MIN = 2;
+export const NICKNAME_MAX = 15;
+
+/**
+ * ניקוי ובדיקת כינוי: רווחים מיותרים מוסרים; מותרות אותיות (כל שפה), ספרות, רווח ו-_-'.
+ * @returns הכינוי הנקי, או null אם הוא לא תקין
+ */
+export function cleanNickname(raw) {
+  if (typeof raw !== 'string') return null;
+  const name = raw.normalize('NFC').replace(/\s+/g, ' ').trim();
+  const length = [...name].length;
+  if (length < NICKNAME_MIN || length > NICKNAME_MAX) return null;
+  if (!/^[\p{L}\p{M}\p{N} _\-'.]+$/u.test(name)) return null;
+  return name;
+}

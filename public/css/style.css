@@ -23,6 +23,7 @@
   --accent: #FFB59A;        /* אפרסק-קורל, עם טקסט כהה */
   --accent-edge: #E8896A;
   --focus: #E8896A;
+  --error: #A2462A;         /* טקסט שגיאה – ניגודיות ≥5.2 */
 
   /* צורה */
   --radius: 16px;
@@ -57,10 +58,11 @@ body {
 
 html {
   font-size: var(--fs-body);
+  background: var(--bg-2);
 }
 
 body {
-  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%) fixed;
+  background: linear-gradient(180deg, var(--bg) 0, var(--bg-2) 100dvh, var(--bg-2) 100%);
   color: var(--text);
   font-family: var(--font);
   font-weight: 400;
@@ -662,4 +664,165 @@ body.in-game #app {
 
 body.in-game .credit {
   display: none;
+}
+
+/* ---------- לוגו ---------- */
+
+.logo {
+  display: none;
+  width: min(220px, 60vw);
+  height: auto;
+  margin: 0.4rem auto 0.3rem;
+  overflow: visible;
+}
+
+body.on-home .logo {
+  display: block;
+}
+
+.logo-tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-drop 600ms cubic-bezier(0.3, 1.4, 0.6, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes logo-drop {
+  0% { transform: translateY(-40px) scale(0.6); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ---------- מסך פתיחה ---------- */
+
+.home-screen:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.home-screen .card + .card,
+.home-screen .card + .actions,
+.home-screen .actions + .card {
+  margin-top: 0;
+}
+
+.how-to summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--tap);
+}
+
+.how-to summary::-webkit-details-marker {
+  display: none;
+}
+
+.how-to summary::after {
+  content: '▾';
+  margin-inline-start: auto;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.how-to[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.how-to-emoji .emoji-anim,
+.how-to-emoji .emoji-text {
+  display: block;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.8rem;
+  line-height: 2.4rem;
+  text-align: center;
+}
+
+.how-to p {
+  margin: 0.6rem 0;
+}
+
+.how-to .demo-row .tile {
+  width: clamp(44px, 13vw, 54px);
+  height: clamp(44px, 13vw, 54px);
+  font-size: 1.5rem;
+}
+
+.legend {
+  margin: 0.8rem 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.swatch {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 6px;
+}
+
+.swatch.correct { background: var(--correct); box-shadow: 0 3px 0 var(--correct-edge); }
+.swatch.present { background: var(--present); box-shadow: 0 3px 0 var(--present-edge); }
+.swatch.absent { background: var(--absent); box-shadow: 0 3px 0 var(--absent-edge); }
+
+.how-to-more {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.nickname-card label {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 0.4rem;
+}
+
+.nickname-card input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.nickname-card input:focus {
+  outline: none;
+  border-color: var(--focus);
+  background: var(--surface);
+}
+
+.nickname-card.invalid input {
+  border-color: var(--accent-edge);
+  animation: row-shake 400ms;
+}
+
+.field-help {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.nickname-card.invalid .field-help {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.btn-big {
+  min-height: 60px;
+  font-size: 1.25rem;
 }

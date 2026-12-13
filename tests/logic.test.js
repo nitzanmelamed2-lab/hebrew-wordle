@@ -142,3 +142,15 @@ test('shouldAutoRevealCategory', () => {
   assert.equal(shouldAutoRevealCategory({ ...base, guessesCount: 4, categoryRevealed: 'hint' }), false);
   assert.equal(shouldAutoRevealCategory({ ...base, guessesCount: 4, categoryRevealed: 'auto' }), false);
 });
+
+test('cleanNickname', async () => {
+  const { cleanNickname } = await import('../public/js/logic.js');
+  assert.equal(cleanNickname('  מלכת   המילים '), 'מלכת המילים');
+  assert.equal(cleanNickname('Dana_99'), 'Dana_99');
+  assert.equal(cleanNickname('א'), null);
+  assert.equal(cleanNickname('אבגדהוזחטיכלמנסע'), null); // 16
+  assert.equal(cleanNickname('אבגדהוזחטיכלמנס'), 'אבגדהוזחטיכלמנס'); // 15
+  assert.equal(cleanNickname('<script>'), null);
+  assert.equal(cleanNickname('   '), null);
+  assert.equal(cleanNickname(null), null);
+});
