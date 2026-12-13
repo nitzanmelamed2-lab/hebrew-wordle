@@ -44,7 +44,11 @@ export function pushRecentPractice(index) {
   write('practice.recent', list.slice(0, RECENT_PRACTICE_MAX));
 }
 
-// ---------- סטטיסטיקת תרגול מקומית (מסונכרנת ל-Firestore בשלב 10) ----------
+// ---------- סטטיסטיקת תרגול מקומית (מתעדכנת מ-Firestore אחרי כל משחק, כשיש חיבור) ----------
 const EMPTY_STATS = { gamesPlayed: 0, wins: 0, currentStreak: 0, bestStreak: 0 };
 export const getPracticeStats = () => ({ ...EMPTY_STATS, ...read('practice.stats', {}) });
 export const setPracticeStats = (stats) => write('practice.stats', stats);
+
+// ---------- אתגר יומי שכבר נשמר בענן מהזהות הזו (גם אם המצב המקומי נמחק) ----------
+export const getRemoteDailyDone = () => read('daily.remoteDone', '');
+export const setRemoteDailyDone = (date) => write('daily.remoteDone', date);

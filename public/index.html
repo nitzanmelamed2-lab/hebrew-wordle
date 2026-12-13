@@ -109,6 +109,7 @@
         <p class="end-streak" id="end-streak" hidden></p>
         <p class="end-next" id="end-next" hidden></p>
       </div>
+      <div class="card today-card" id="end-today" hidden aria-live="polite"></div>
       <div class="actions">
         <button type="button" class="btn btn-primary btn-big" id="share-btn">📋 שתף תוצאה</button>
         <button type="button" class="btn" data-action="practice">משחק תרגול חדש</button>
@@ -117,10 +118,23 @@
     </section>
 
     <!-- לוח מובילים -->
-    <section id="screen-leaderboard" class="screen" aria-labelledby="lb-heading" hidden>
-      <h2 id="lb-heading">לוח מובילים</h2>
-      <div class="card"><p class="placeholder">בקרוב: לשוניות "היום" ו"תרגול".</p></div>
+    <section id="screen-leaderboard" class="screen lb-screen" aria-labelledby="lb-heading" hidden>
+      <div class="screen-top">
+        <button type="button" class="icon-btn" data-goto="home" aria-label="חזרה למסך הפתיחה">→</button>
+        <h2 id="lb-heading">🏆 לוח מובילים</h2>
+        <span class="icon-btn-spacer" aria-hidden="true"></span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="סוג הלוח">
+        <button type="button" role="tab" class="tab" id="tab-today" data-tab="today" aria-controls="lb-panel" aria-selected="true">היום</button>
+        <button type="button" role="tab" class="tab" id="tab-practice" data-tab="practice" aria-controls="lb-panel" aria-selected="false">תרגול</button>
+      </div>
+      <div class="card lb-card" id="lb-panel" role="tabpanel" aria-labelledby="tab-today">
+        <p class="lb-note" id="lb-note"></p>
+        <ol class="lb-list" id="lb-list"></ol>
+        <p class="lb-status" id="lb-status" aria-live="polite"></p>
+      </div>
       <div class="actions">
+        <button type="button" class="btn btn-primary" data-action="daily">לאתגר היומי</button>
         <button type="button" class="btn btn-ghost" data-goto="home">חזרה</button>
       </div>
     </section>

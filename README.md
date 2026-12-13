@@ -24,6 +24,12 @@ python3 -m http.server -d public 8000
 ```
 ואז לפתוח http://localhost:8000
 
+בלי Firebase המשחק עובד במלואו, רק בלי מונה חי ולוח מובילים. לבדיקה מקומית מול אמולטורים של Auth ו-Firestore (דורש Java):
+```bash
+cd tools/rules-test && npm install && npx firebase emulators:start --only auth,firestore --project hebrew-wordle --config ../../firebase.json
+```
+ואז לפתוח http://localhost:8000/?emulator
+
 ## בדיקות
 ```bash
 npm test

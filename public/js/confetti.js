@@ -60,8 +60,13 @@ export function launchConfetti() {
       }
       ctx.restore();
     }
-    if (t < DURATION_MS) requestAnimationFrame(frame);
+    if (t < DURATION_MS && canvas.isConnected) requestAnimationFrame(frame);
     else canvas.remove();
   }
   requestAnimationFrame(frame);
+}
+
+/** עצירה מיידית (למשל במעבר מסך). */
+export function stopConfetti() {
+  document.querySelectorAll('canvas.confetti').forEach((c) => c.remove());
 }

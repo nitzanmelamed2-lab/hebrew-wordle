@@ -24,8 +24,8 @@
 - נכסים (פונטים, אימוג'י מונפשים, PNG של אייקונים) נשמרים כקבצים בריפו. `tools/` מכיל סקריפטי פיתוח בלבד. החריג: `tools/rules-test` (בדיקות firestore.rules מול אמולטור, עם `package.json` ותלויות משלו) רץ ב-CI לפני כל פריסה.
 
 ## מבנה קוד
-- `public/js/logic.js`, `daily.js`, `words.js` – **טהורים**: בלי DOM, בלי Firebase, בלי localStorage. נבדקים ב-`tests/`.
-- כל גישה ל-Firebase רק דרך `public/js/firebase.js`.
+- `public/js/logic.js`, `daily.js`, `words.js`, `stats.js` – **טהורים**: בלי DOM, בלי Firebase, בלי localStorage. נבדקים ב-`tests/`.
+- כל גישה ל-Firebase רק דרך `public/js/firebase.js`, שנטען ב-`import()` דינמי מ-`main.js` – המשחק חייב לעבוד גם כש-Firebase לא זמין.
 - כל גישה ל-localStorage רק דרך `public/js/storage.js`.
 - שמות משתנים ופונקציות באנגלית; טקסטים למשתמש בעברית.
 
